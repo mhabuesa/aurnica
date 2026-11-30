@@ -683,6 +683,51 @@
         @endif
         <!-- End Full banner -->
 
+        {{-- ShopBy Concern --}}
+        <div class="mb-3 position-relative">
+            <!-- Header Section -->
+            <div class="d-flex align-items-center mb-3">
+                <span class="bg-danger d-inline-block mr-2" style="width: 4px; height: 22px;"></span>
+                <h3 class="section-title mb-0 font-weight-bold font-size-22 text-dark">Shop by concern</h3>
+            </div>
+
+            <!-- Carousel Wrapper -->
+            <div class="js-slick-carousel u-slick brand-carousel position-relative" data-slides-show="5"
+                data-slides-scroll="1"
+                data-arrows-classes="d-flex position-absolute top-50 z-index-2 u-slick__arrow u-slick__arrow-centered--y rounded-circle bg-white shadow-sm"
+                data-arrow-left-classes="fa fa-angle-left u-slick__arrow-classic-inner"
+                data-arrow-right-classes="fa fa-angle-right u-slick__arrow-classic-inner"
+                data-p-arrows-classes="right-0 left-0" data-autoplay="true" data-speed="600" data-infinite="true"
+                data-responsive='[{
+            "breakpoint": 992,
+            "settings": { "slidesToShow": 4 }
+        }, {
+            "breakpoint": 768,
+            "settings": { "slidesToShow": 3 }
+        }, {
+            "breakpoint": 554,
+            "settings": { "slidesToShow": 2 }
+        }]'>
+
+                @foreach ($shopByConcern->subcategories as $subcategory)
+                    <div class="js-slide px-2">
+                        <a href="#" class="d-block text-decoration-none m-auto group">
+                            <!-- Image Container -->
+                            <div class="overflow-hidden mb-0" style="height: 180px;">
+                                <img class="w-100 h-100 img-fluid" style="object-fit: cover;"
+                                    src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
+                            </div>
+                            <!-- Label Container -->
+                            <div class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary">
+                                {{ $subcategory->name }}
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+
+            </div>
+        </div>
+
         <!-- End Banner -->
         <!-- Todays Deal products -->
         @if ($bestProducts->count() > 0)

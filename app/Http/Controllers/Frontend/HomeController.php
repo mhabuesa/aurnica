@@ -60,8 +60,11 @@ class HomeController extends Controller
         $categories = Cache::remember('categories', 86400, function () {
             return Category::where('status', 1)
                 ->select('id', 'name', 'logo', 'slug')
+                ->orderBy('priority', 'asc')
                 ->get();
         });
+
+        $shopByConcern = Category::whereRaw('LOWER(name) = ?', [strtolower('Shop by concern')])->first();
 
         $selectedCategories = Cache::remember('selectedCategories', 86400, function () {
             return SelectedCategory::query()
@@ -103,6 +106,7 @@ class HomeController extends Controller
         return view('frontend.home.index', compact(
             'mainBanners',
             'topBanner',
+            'shopByConcern',
             'bestProducts',
             'middleBanner',
             'bottomBanner',
