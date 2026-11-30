@@ -718,7 +718,7 @@
                                     src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
                             </div>
                             <!-- Label Container -->
-                            <div class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary">
+                            <div class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center">
                                 {{ $subcategory->name }}
                             </div>
                         </a>
