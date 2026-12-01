@@ -65,102 +65,100 @@
     <!-- End breadcrumb -->
 
     <div class="container">
-        <div class="mb-8">
-            <!-- Shop-control-bar Title -->
-            <div class="flex-center-between mb-3">
-                <h3 class="font-size-25 mb-0">{{ $brand->name }}</h3>
-            </div>
-            <!-- End shop-control-bar Title -->
+        <div class="row mb-8">
+            @include('frontend.category.partials.sidebar')
+            <div class="col-xl-9 col-wd-9gdot5">
+                <div class="mb-8">
+                    <!-- Shop-control-bar Title -->
+                    <div class="flex-center-between mb-3">
+                        <h3 class="font-size-25 mb-0">{{ $brand->name }}</h3>
+                    </div>
+                    <!-- End shop-control-bar Title -->
 
-            <!-- Shop Body -->
-            <!-- Tab Content -->
-            <div class="">
-                <ul class="row list-unstyled products-group no-gutters">
-                    @forelse ($products as $product)
-                        <li class="col-6 col-md-3 col-lg-2 product-item remove-divider mt-2">
+                    <!-- Shop Body -->
+                    <!-- Tab Content -->
+                    <div class="infinite-product-feed" data-infinite-product-feed data-feed-url="{{ request()->url() }}"
+                        data-next-page="{{ $products->currentPage() + 1 }}"
+                        data-has-more="{{ $products->hasMorePages() ? '1' : '0' }}">
+                        <ul id="product-list" class="row list-unstyled products-group no-gutters">
+                            @forelse ($products as $product)
+                                <li class="col-6 col-md-3 col-lg-2 product-item remove-divider mt-2">
 
-                            <div class="product-item__outer h-100 m-1">
+                                    <div class="product-item__outer h-100 m-1">
 
-                                <div class="product-item__inner p-2 p-md-3 border rounded bg-light h-100">
+                                        <div class="product-item__inner p-2 p-md-3 border rounded bg-light h-100">
 
-                                    <div class="product-card-custom">
+                                            <div class="product-card-custom">
 
-                                        {{-- Product Image --}}
-                                        <div class="product-image-box rounded">
-                                            <a href="{{ route('product', $product->slug) }}">
-                                                <img class="img-fluid" src="{{ asset($product->image) }}"
-                                                    alt="{{ $product->name }}" loading="lazy">
-                                            </a>
-                                        </div>
+                                                {{-- Product Image --}}
+                                                <div class="product-image-box rounded">
+                                                    <a href="{{ route('product', $product->slug) }}">
+                                                        <img class="img-fluid" src="{{ asset($product->image) }}"
+                                                            alt="{{ $product->name }}" loading="lazy">
+                                                    </a>
+                                                </div>
 
-                                        {{-- Product Name --}}
-                                        <h5 class="product-title-custom">
-                                            <a href="{{ route('product', $product->slug) }}"
-                                                class="text-primary font-weight-bold ">
-                                                {{ $product->name }}
-                                            </a>
-                                        </h5>
+                                                {{-- Product Name --}}
+                                                <h5 class="product-title-custom">
+                                                    <a href="{{ route('product', $product->slug) }}"
+                                                        class="text-primary font-weight-bold ">
+                                                        {{ $product->name }}
+                                                    </a>
+                                                </h5>
+                                                @include('frontend.product.partials.card-details')
 
-                                        {{-- Product Price --}}
-                                        <div class="product-price-custom text-black">
-                                            ৳ {{ productPrice($product->id) }}
-                                        </div>
+                                            </div>
 
-                                        {{-- Add to Cart --}}
-                                        <div class="product-cart-custom">
-                                            <button type="button"
-                                                class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                data-product-id="{{ $product->id }}">
-
-                                                <i class="ec ec-add-to-cart"></i>
-                                                Add to Cart
-
-                                            </button>
                                         </div>
 
                                     </div>
 
+                                </li>
+                            @empty
+                                <div class="no-product-found mx-auto text-center" style="max-width: 400px;">
+                                    <img src="{{ asset('frontend/assets/images/emptyBox.png') }}" alt="No Product Found"
+                                        class="img-fluid mb-4" style="opacity: 0.6; max-height: 200px;">
+                                    <h3 class="fw-bold text-dark">Oops! No Products Found</h3>
+                                    <p class="text-muted">Sorry, we couldn't find any products matching your current
+                                        Brand.</p>
                                 </div>
-
+                            @endforelse
+                        </ul>
+                        <div class="w-100 text-center">
+                            <div class="loading d-none justify-content-center" data-feed-loader role="status"
+                                aria-live="polite">
+                                <div class="loader"></div>
+                                <span class="sr-only">Loading more products...</span>
                             </div>
-
-                        </li>
-                    @empty
-                        <div class="no-product-found mx-auto text-center" style="max-width: 400px;">
-                            <img src="{{ asset('frontend/assets/images/emptyBox.png') }}" alt="No Product Found"
-                                class="img-fluid mb-4" style="opacity: 0.6; max-height: 200px;">
-                            <h3 class="fw-bold text-dark">Oops! No Products Found</h3>
-                            <p class="text-muted">Sorry, we couldn't find any products matching your current
-                                Brand.</p>
+                            <div class="text-danger d-none py-3" data-feed-error role="alert">
+                                Could not load more products.
+                                <button type="button" class="btn btn-link p-0" data-feed-retry>Try again</button>
+                            </div>
+                            <p class="d-none py-3 mb-0" data-feed-end>You've reached the end of the products.</p>
+                            <div class="infinite-product-feed__sentinel" data-feed-sentinel aria-hidden="true"></div>
                         </div>
-                    @endforelse
-                </ul>
+                    </div>
+                    <!-- End Tab Content -->
+                    <!-- End Shop Body -->
+                </div>
             </div>
-            <!-- End Tab Content -->
-            <!-- End Shop Body -->
-            <!-- Shop Pagination -->
-            @if ($products->hasPages())
-                <nav class="custom-pagination">
-                    {{ $products->links() }}
-                </nav>
-            @endif
-            <!-- End Shop Pagination -->
         </div>
-        @if ($banner)
-            <!-- Banner Section Start --->
-
-            <div class="mb-4">
-                <a href="{{ $banner->url }}" class="d-block text-gray-90">
-                    <img src="{{ asset($banner->image) }}" alt="Banner" class="img-fluid w-100 banner-image"
-                        loading="eager" fetchpriority="high" decoding="async">
-                </a>
-            </div>
-            <!-- Banner Section End -->
-        @endif
     </div>
+
+    @if ($banner)
+        <!-- Banner Section Start --->
+        <div class="mb-4">
+            <a href="{{ $banner->url }}" class="d-block text-gray-90">
+                <img src="{{ asset($banner->image) }}" alt="Banner" class="img-fluid w-100 banner-image" loading="eager"
+                    fetchpriority="high" decoding="async">
+            </a>
+        </div>
+        <!-- Banner Section End -->
+    @endif
 
 
 @endsection
 
 @push('footer_script')
+    @include('frontend.category.partials.infinite-scroll-script')
 @endpush

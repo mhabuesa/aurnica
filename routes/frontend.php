@@ -50,6 +50,8 @@ Route::controller(ProductController::class)->group(function () {
     Route::get('ajax-products', 'ajaxProducts')->name('ajax.products');
     Route::get('/category/{slug}', 'category_products')->name('category');
     Route::get('/subcategory/{slug}', 'subcategory_products')->name('subcategory');
+    Route::get('/subsubcategory/{slug}', 'subsubcategory_products')->name('subsubcategory');
+    Route::get('/collections/{slug}', 'navMenuProducts')->name('navmenu.products');
     Route::get('/brands', 'brands')->name('brands');
     Route::get('/brand/{slug}', 'brand_product')->name('brand');
     Route::get('/todays/deal', 'todaysDeal')->name('todays.deal');

@@ -6,6 +6,8 @@ use App\Models\AppSetting;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\FeaturedProduct;
+use App\Models\NavCategory;
+use App\Models\NavMenu;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Models\Review;
@@ -15,6 +17,8 @@ use App\Observers\AppSettingObserver;
 use App\Observers\BannerObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\LatestProductsObserver;
+use App\Observers\NavCategoryObserver;
+use App\Observers\NavMenuObserver;
 use App\Observers\SelectedCategoryObserver;
 use App\Observers\TodaysDealObserver;
 use App\Services\CartService;
@@ -49,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
         Banner::observe(BannerObserver::class);
         TodaysDeal::observe(TodaysDealObserver::class);
         Product::observe(LatestProductsObserver::class);
+        NavMenu::observe(NavMenuObserver::class);
+        NavCategory::observe(NavCategoryObserver::class);
 
         if (!Schema::hasTable('app_settings')) {
             return;
@@ -104,6 +110,37 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
 
+
+            $subsubcategoryPreview = function ($query) {
+                $query->select('subsubcategories.*')
+                    ->addSelect([
+                        'preview_image' => Product::select('image')
+                            ->whereColumn('subsubcategory_id', 'subsubcategories.id')
+                            ->where('status', 'active')
+                            ->orderBy('id')
+                            ->limit(1),
+                    ]);
+            };
+
+            $navCategories = Cache::remember('navCategoriesWithProductPreviews', 86400, function () use ($subsubcategoryPreview) {
+                return NavCategory::with([
+                    'category.subcategories.subsubcategories' => $subsubcategoryPreview,
+                    'subcategory.subsubcategories' => $subsubcategoryPreview,
+                ])
+                    ->where('status', 1)
+                    ->orderBy('priority', 'asc')
+                    ->get();
+            });
+
+
+            $navMenus = Cache::remember('navMenus', 86400, function () {
+                return NavMenu::with('navProducts')
+                    ->where('status', 1)
+                    ->orderBy('priority', 'asc')
+                    ->get();
+            });
+
+
             $view->with([
                 'categories' => $categories,
                 'featuredProducts' => $featuredProducts,
@@ -111,6 +148,8 @@ class AppServiceProvider extends ServiceProvider
                 'cartProducts' => $products,
                 'cartVariations' => $variations,
                 'cartCount' => count($cart),
+                'navCategories' => $navCategories,
+                'navMenus' => $navMenus,
             ]);
         });
 

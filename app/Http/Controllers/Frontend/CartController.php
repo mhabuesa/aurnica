@@ -64,6 +64,11 @@ class CartController extends Controller
             $request->variation,
             $request->quantity ?? 1
         );
+
+        if ($request->submitBtn == 'buyNow') {
+            return redirect()->route('cart')->with('success', 'Item Added to Cart');
+        }
+
         return  redirect()->back()->with('success', 'Item Added to Cart');
     }
 

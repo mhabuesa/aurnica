@@ -10,7 +10,7 @@ class Category extends Model
 
     public function subcategories()
     {
-        return $this->hasMany(Subcategory::class, 'category_id');
+        return $this->hasMany(Subcategory::class, 'category_id')->orderBy('priority', 'asc');
     }
     public function products()
     {

@@ -14,8 +14,14 @@ return new class extends Migration
         Schema::create('nav_categories', function (Blueprint $table) {
             $table->id();
             $table->string('type');
-            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade')->nullable();
-            $table->foreignId('subcategory_id')->constrained('subcategories')->onDelete('cascade')->nullable();
+            $table->foreignId('category_id')
+                ->nullable()
+                ->constrained('categories')
+                ->onDelete('cascade');
+            $table->foreignId('subcategory_id')
+                ->nullable()
+                ->constrained('subcategories')
+                ->onDelete('cascade');
             $table->integer('priority')->nullable();
             $table->string('status')->default(1)->nullable();
             $table->timestamps();

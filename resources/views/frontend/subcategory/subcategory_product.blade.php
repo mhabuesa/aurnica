@@ -55,10 +55,15 @@
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a href="{{ route('index') }}">Home</a>
                         </li>
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a
-                                href="{{ route('category', $subcategory->category->slug) }}">{{ $subcategory->category->name }}</a>
+                                href="{{ route('category', $category->slug) }}">{{ $category->name }}</a>
                         </li>
+                        @if (isset($subsubcategory))
+                            <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1">
+                                <a href="{{ route('subcategory', $subcategory->slug) }}">{{ $subcategory->name }}</a>
+                            </li>
+                        @endif
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1 active" aria-current="page">
-                            {{ $subcategory->name }}</li>
+                            {{ $subsubcategory->name ?? $subcategory->name }}</li>
                     </ol>
                 </nav>
             </div>
@@ -68,17 +73,29 @@
     <!-- End breadcrumb -->
 
     <div class="container">
-        <div class="mb-8">
-            <!-- Shop-control-bar Title -->
-            <div class="flex-center-between mb-3">
-                <h3 class="font-size-25 mb-0">{{ $subcategory->name }}</h3>
-            </div>
-            <!-- End shop-control-bar Title -->
+        <div class="row mb-8">
+            @include('frontend.category.partials.sidebar')
+            <div class="col-xl-9 col-wd-9gdot5">
+                <div class="mb-8">
+                    <!-- Shop-control-bar Title -->
+                    <div class="flex-center-between mb-3">
+                        <h3 class="font-size-25 mb-0">{{ $subsubcategory->name ?? $subcategory->name }}</h3>
+                    </div>
+                    <!-- End shop-control-bar Title -->
+                    @if (!isset($subsubcategory) && $subcategory->subsubcategories->isNotEmpty())
+                        @include('frontend.category.partials.child-categories', [
+                            'children' => $subcategory->subsubcategories,
+                            'routeName' => 'subsubcategory',
+                        ])
+                    @endif
 
-            <!-- Shop Body -->
-            <!-- Tab Content -->
-            <div class="">
-                <ul class="row list-unstyled products-group no-gutters">
+                    <!-- Shop Body -->
+                    <!-- Tab Content -->
+                    <div class="infinite-product-feed" data-infinite-product-feed
+                        data-feed-url="{{ request()->url() }}"
+                        data-next-page="{{ $products->currentPage() + 1 }}"
+                        data-has-more="{{ $products->hasMorePages() ? '1' : '0' }}">
+                        <ul class="row list-unstyled products-group no-gutters">
                     @forelse ($products as $product)
                         <li class="col-6 col-md-3 col-lg-2 product-item remove-divider mt-2">
 
@@ -104,22 +121,7 @@
                                             </a>
                                         </h5>
 
-                                        {{-- Product Price --}}
-                                        <div class="product-price-custom text-black">
-                                            ৳ {{ productPrice($product->id) }}
-                                        </div>
-
-                                        {{-- Add to Cart --}}
-                                        <div class="product-cart-custom">
-                                            <button type="button"
-                                                class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                data-product-id="{{ $product->id }}">
-
-                                                <i class="ec ec-add-to-cart"></i>
-                                                Add to Cart
-
-                                            </button>
-                                        </div>
+                                        @include('frontend.product.partials.card-details')
 
                                     </div>
 
@@ -134,25 +136,32 @@
                                 class="img-fluid mb-4" style="opacity: 0.6; max-height: 200px;">
                             <h3 class="fw-bold text-dark">Oops! No Products Found</h3>
                             <p class="">Sorry, we couldn't find any products matching your current
-                                Subcategory.</p>
+                                {{ isset($subsubcategory) ? 'Sub-subcategory' : 'Subcategory' }}.</p>
                             <a href="{{ route('index') }}"
                                 class="btn btn-primary btn-sm mt-3 px-4 rounded-pill text-white">
                                 <i class="ri-refresh-line"></i> Home
                             </a>
                         </div>
                     @endforelse
-                </ul>
+                        </ul>
+                        <div class="w-100 text-center">
+                            <div class="loading d-none justify-content-center" data-feed-loader role="status"
+                                aria-live="polite">
+                                <div class="loader"></div>
+                                <span class="sr-only">Loading more products...</span>
+                            </div>
+                            <div class="text-danger d-none py-3" data-feed-error role="alert">
+                                Could not load more products.
+                                <button type="button" class="btn btn-link p-0" data-feed-retry>Try again</button>
+                            </div>
+                            <p class="d-none py-3 mb-0" data-feed-end>You've reached the end of the products.</p>
+                            <div class="infinite-product-feed__sentinel" data-feed-sentinel aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <!-- End Tab Content -->
+                    <!-- End Shop Body -->
+                </div>
             </div>
-            <!-- End Tab Content -->
-            <!-- End Shop Body -->
-            <!-- Shop Pagination -->
-            @if ($products->hasPages())
-                <nav class="d-md-flex justify-content-between align-items-center border-top pt-3"
-                    aria-label="Page navigation example">
-                    {{ $products->links() }}
-                </nav>
-            @endif
-            <!-- End Shop Pagination -->
         </div>
     </div>
 
@@ -171,4 +180,5 @@
 @endsection
 
 @push('footer_script')
+    @include('frontend.category.partials.infinite-scroll-script')
 @endpush

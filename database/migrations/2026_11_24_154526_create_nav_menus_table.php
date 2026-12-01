@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->integer('priority');
+            $table->string('slug')->unique();
+            $table->string('icon')->nullable();
             $table->tinyInteger('status')->default('1');
             $table->timestamps();
         });

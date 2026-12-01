@@ -60,6 +60,8 @@ class SubSubcategoryController extends Controller
             'priority' => $priority,
             'status' => 1,
         ]);
+        
+        cache()->forget('navCategoriesWithProductPreviews');
 
         return redirect()->route('admin.subsubcategory.index')
             ->with('success', 'Sub-subcategory added successfully.');
@@ -90,6 +92,7 @@ class SubSubcategoryController extends Controller
             'slug' => $request->slug,
             'priority' => $request->priority,
         ]);
+        cache()->forget('navCategoriesWithProductPreviews');
 
         Session::flash('success', 'Sub-subcategory updated successfully.');
 
@@ -104,6 +107,7 @@ class SubSubcategoryController extends Controller
 
         try {
             $subsubcategory->delete();
+            cache()->forget('navCategoriesWithProductPreviews');
         } catch (\Exception $e) {
             Log::error($e);
             return response()->json([
@@ -126,6 +130,7 @@ class SubSubcategoryController extends Controller
             $subsubcategory->update([
                 'status' => $subsubcategory->status == '1' ? '0' : '1',
             ]);
+            cache()->forget('navCategoriesWithProductPreviews');
         } catch (\Exception $e) {
             Log::error($e);
             return response()->json([

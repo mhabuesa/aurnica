@@ -140,15 +140,14 @@
                     <div class="mb-2">
                         <h2 class="font-size-25 text-lh-1dot2">{{ $product->name }}</h2>
                         <div class="mb-2">
-                            <a class="d-inline-flex align-items-center small font-size-15 text-lh-1" href="#">
-                                <div class="text-warning mr-2">
-                                    <small class="fas fa-star"></small>
-                                    <small class="fas fa-star"></small>
-                                    <small class="fas fa-star"></small>
-                                    <small class="fas fa-star"></small>
-                                    <small class="far fa-star text-muted"></small>
-                                </div>
-                                <span class="text-secondary font-size-13">(3 customer reviews)</span>
+                            <a class="d-inline-flex align-items-center small font-size-15 text-lh-1"
+                                href="{{ route('product', $product->slug) }}#reviews">
+                                <span class="{{ $product->reviews_count > 0 ? 'text-warning' : 'text-muted' }} mr-2">
+                                    @for ($star = 0; $star < 5; $star++)
+                                        <small class="{{ $product->reviews_count > 0 ? 'fas fa-star' : 'far fa-star' }}"></small>
+                                    @endfor
+                                </span>
+                                <span class="text-secondary font-size-13">({{ $product->reviews_count }})</span>
                             </a>
                         </div>
 
@@ -182,10 +181,17 @@
                 <div class="mx-md-auto mx-lg-0 col-md-6 col-lg-4 col-xl-3">
                     <form action="{{ route('addToCart') }}" method="POST">
                         @csrf
+                        @php
+                            $initialVariation = $product->variations->first();
+                            $initialStock = (int) ($initialVariation
+                                ? $initialVariation->stock
+                                : productStock($product->id));
+                        @endphp
                         <div class="mb-2">
                             <div id="priceCard" class="card p-5 border-width-2 border-color-1 borders-radius-17">
                                 <div class="text-gray-9 font-size-14 pb-2 border-color-1 border-bottom mb-3">
-                                    Availability: <span class="text-green font-weight-bold" id="stock_value">0</span> in
+                                    Availability: <span class="text-green font-weight-bold"
+                                        id="stock_value">{{ $initialStock }}</span> in
                                     stock
                                 </div>
                                 <h5 class="product_price mt-3">
@@ -224,12 +230,10 @@
 
                                         <select class="js-select selectpicker dropdown-select btn-block col-12 px-0"
                                             data-style="btn-sm bg-white font-weight-normal py-2 border"
-                                            data-attribute-id="{{ $variations->first()->attribute_id }}"
-                                            name="variation">
+                                            data-attribute-id="{{ $variations->first()->attribute_id }}" name="variation">
 
                                             @foreach ($variations as $key => $variation)
-                                                <option value="{{ $variation->id }}"
-                                                    data-price="{{ $variation->price }}"
+                                                <option value="{{ $variation->id }}" data-price="{{ $variation->price }}"
                                                     data-stock="{{ $variation->stock }}"
                                                     data-name="{{ $variation->attributeValue?->value }}"
                                                     {{ $key == 0 ? 'selected' : '' }}>
@@ -245,17 +249,26 @@
 
                                 <input type="hidden" name="product_id" id="product_id" value="{{ $product->id }}">
 
-                                <div class="mb-2 pb-0dot5">
-                                    <button type="submit" class="btn btn-block btn-primary-dark"><i
-                                            class="ec ec-add-to-cart mr-2 font-size-20"></i> Add to Cart</button>
-                                </div>
-                                <div class="mb-3">
-                                    <a href="#" class="btn btn-block btn-dark">Buy Now</a>
-                                </div>
-                                <div class="flex-content-center flex-wrap">
-                                    <a href="#" class="text-gray-6 font-size-13 mr-2"><i
-                                            class="ec ec-favorites mr-1 font-size-15"></i> Wishlist</a>
-                                </div>
+                                @if (productStock($product->id) > 0)
+                                    <div class="mb-2 pb-0dot5">
+                                        <button type="submit" class="btn btn-block btn-primary-dark"><i
+                                                class="ec ec-add-to-cart mr-2 font-size-20"></i> Add to Cart</button>
+                                    </div>
+                                    <div class="mb-3">
+                                        <button type="submit" name="submitBtn" value="buyNow"
+                                            class="btn btn-block btn-dark">
+                                            Buy Now
+                                        </button>
+                                    </div>
+                                @else
+                                    <div class="mb-2 pb-0dot5">
+                                        <button type="button" class="btn btn-block btn-secondary" disabled
+                                            style="cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;">
+                                            Out of Stock
+                                        </button>
+                                    </div>
+                                @endif
+
                             </div>
                         </div>
 
@@ -273,39 +286,17 @@
             </div>
         </div>
         <!-- End Single Product Body -->
-        <!-- Single Product Tab -->
         <div class="mb-8">
-            <div class="position-relative position-md-static px-md-6">
-                <ul class="nav nav-classic nav-tab nav-tab-lg justify-content-xl-center flex-nowrap flex-xl-wrap overflow-auto overflow-xl-visble border-0 pb-1 pb-xl-0 mb-n1 mb-xl-0"
-                    id="pills-tab-8" role="tablist">
-                    <li class="nav-item flex-shrink-0 flex-xl-shrink-1 z-index-2">
-                        <a class="nav-link active" id="Jpills-two-example1-tab" data-toggle="pill"
-                            href="#Jpills-two-example1" role="tab" aria-controls="Jpills-two-example1"
-                            aria-selected="false">Description</a>
-                    </li>
-                    <li class="nav-item flex-shrink-0 flex-xl-shrink-1 z-index-2">
-                        <a class="nav-link" id="Jpills-four-example1-tab" data-toggle="pill"
-                            href="#Jpills-four-example1" role="tab" aria-controls="Jpills-four-example1"
-                            aria-selected="false">Reviews</a>
-                    </li>
-                </ul>
-            </div>
-            <!-- Tab Content -->
-            <div class="borders-radius-17 border p-4 mt-4 mt-md-0 px-lg-10 py-lg-9">
-                <div class="tab-content" id="Jpills-tabContent">
-                    <div class="tab-pane fade active show" id="Jpills-two-example1" role="tabpanel"
-                        aria-labelledby="Jpills-two-example1-tab">
-                        <p>{!! $product->description !!}</p>
-                    </div>
-                    <div class="tab-pane fade" id="Jpills-four-example1" role="tabpanel"
-                        aria-labelledby="Jpills-four-example1-tab">
-                        @include('frontend.product.partials.review', ['product' => $product])
-                    </div>
-                </div>
-            </div>
-            <!-- End Tab Content -->
+            <section class="borders-radius-17 border p-4 px-lg-10 py-lg-9 mb-4" aria-labelledby="productDescriptionHeading">
+                <h3 id="productDescriptionHeading" class="font-size-20 mb-4">Description</h3>
+                <div>{!! $product->description !!}</div>
+            </section>
+
+            <section id="reviews" class="borders-radius-17 border p-4 px-lg-10 py-lg-9"
+                aria-label="Customer reviews">
+                @include('frontend.product.partials.review', ['product' => $product])
+            </section>
         </div>
-        <!-- End Single Product Tab -->
 
 
         @if ($relatedProduct->count() > 0)
@@ -725,7 +716,7 @@
             // INITIAL PRODUCT DATA
             // ==========================================
             let currentPrice = {{ $product->price ?? 0 }};
-            let currentStock = {{ $product->stock ?? 0 }};
+            let currentStock = {{ $initialStock }};
 
 
             // ==========================================
@@ -935,9 +926,9 @@
                         parseFloat(selectedOption.dataset.price) ||
                         currentPrice;
 
-                    currentStock =
-                        parseInt(selectedOption.dataset.stock) ||
-                        currentStock;
+                    if (selectedOption.dataset.stock !== undefined && selectedOption.dataset.stock !== '') {
+                        currentStock = parseInt(selectedOption.dataset.stock, 10);
+                    }
 
                 }
 

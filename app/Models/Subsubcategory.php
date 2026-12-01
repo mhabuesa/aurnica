@@ -10,11 +10,16 @@ class Subsubcategory extends Model
 
     public function category()
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class)->orderBy('priority', 'asc');
     }
 
     public function subcategory()
     {
-        return $this->belongsTo(Subcategory::class);
+        return $this->belongsTo(Subcategory::class)->orderBy('priority', 'asc');
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'subsubcategory_id');
     }
 }

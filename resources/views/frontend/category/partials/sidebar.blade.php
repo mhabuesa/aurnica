@@ -1,0 +1,232 @@
+<div class="col-12 col-xl-3 col-wd-2gdot5 category-sidebar">
+    <button type="button" class="btn btn-outline-primary d-xl-none w-100 text-left mb-3 category-sidebar__toggle"
+        data-sidebar-open aria-controls="categorySidebarFilters"
+        aria-expanded="false">
+        <i class="fas fa-filter mr-2" aria-hidden="true"></i>
+        Filters
+    </button>
+    <div class="category-sidebar__backdrop" data-sidebar-close></div>
+    <aside id="categorySidebarFilters" class="category-sidebar__panel" aria-label="Product filters">
+        <div class="category-sidebar__mobile-header">
+            <h3 class="font-size-18 mb-0">Filters</h3>
+            <button type="button" class="category-sidebar__close" data-sidebar-close aria-label="Close filters">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="mb-6">
+        <div class="border-bottom border-color-1 mb-5">
+            <h3 class="section-title section-title__sm mb-0 pb-2 font-size-18">Filters</h3>
+        </div>
+
+        <div class="border-bottom pb-4 mb-4">
+            <h4 class="font-size-14 mb-3 font-weight-bold">Categories</h4>
+
+            @php
+                $activeCategoryId = isset($category) ? $category->id : null;
+                $activeSubcategoryId = isset($subcategory) ? $subcategory->id : null;
+                $activeSubsubcategoryId = isset($subsubcategory) ? $subsubcategory->id : null;
+            @endphp
+
+            <ul class="list-unstyled category-tree mb-0">
+                @foreach ($categories as $categoryItem)
+                    @php
+                        $categoryIsActive = $activeCategoryId == $categoryItem->id;
+                        $categoryHasSubcategories = $categoryItem->subcategories->isNotEmpty();
+                    @endphp
+                    <li class="category-tree__item mb-2">
+                        <div class="category-tree__row">
+                            <a href="{{ route('category', $categoryItem->slug) }}"
+                                class="category-tree__link text-gray-90 hover-on-primary {{ $categoryIsActive ? 'active' : '' }}">
+                                {{ $categoryItem->name }}
+                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                    ({{ $categoryItem->products_count }})
+                                </span>
+                            </a>
+                            @if ($categoryHasSubcategories)
+                                <button type="button" class="category-tree__toggle" data-toggle="collapse"
+                                    data-target="#category-subcategories-{{ $categoryItem->id }}"
+                                    aria-controls="category-subcategories-{{ $categoryItem->id }}"
+                                    aria-expanded="{{ $categoryIsActive ? 'true' : 'false' }}"
+                                    aria-label="Toggle {{ $categoryItem->name }} subcategories"></button>
+                            @endif
+                        </div>
+
+                        @if ($categoryHasSubcategories)
+                            <ul id="category-subcategories-{{ $categoryItem->id }}"
+                                class="collapse list-unstyled category-tree__children {{ $categoryIsActive ? 'show' : '' }}">
+                                @foreach ($categoryItem->subcategories as $subcategoryItem)
+                                    @php
+                                        $subcategoryIsActive = $activeSubcategoryId == $subcategoryItem->id;
+                                        $subcategoryHasChildren = $subcategoryItem->subsubcategories->isNotEmpty();
+                                    @endphp
+                                    <li class="category-tree__item mb-1">
+                                        <div class="category-tree__row">
+                                            <a href="{{ route('subcategory', $subcategoryItem->slug) }}"
+                                                class="category-tree__link text-gray-90 hover-on-primary {{ $subcategoryIsActive ? 'active' : '' }}">
+                                                {{ $subcategoryItem->name }}
+                                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                    ({{ $subcategoryItem->products_count ?? 0 }})
+                                                </span>
+                                            </a>
+                                            @if ($subcategoryHasChildren)
+                                                <button type="button" class="category-tree__toggle" data-toggle="collapse"
+                                                    data-target="#subcategory-subcategories-{{ $subcategoryItem->id }}"
+                                                    aria-controls="subcategory-subcategories-{{ $subcategoryItem->id }}"
+                                                    aria-expanded="{{ $subcategoryIsActive ? 'true' : 'false' }}"
+                                                    aria-label="Toggle {{ $subcategoryItem->name }} sub-subcategories"></button>
+                                            @endif
+                                        </div>
+
+                                        @if ($subcategoryHasChildren)
+                                            <ul id="subcategory-subcategories-{{ $subcategoryItem->id }}"
+                                                class="collapse list-unstyled category-tree__children {{ $subcategoryIsActive ? 'show' : '' }}">
+                                                @foreach ($subcategoryItem->subsubcategories as $subsubcategoryItem)
+                                                    <li class="category-tree__item mb-1">
+                                                        <a href="{{ route('subsubcategory', $subsubcategoryItem->slug) }}"
+                                                            class="category-tree__link text-gray-90 hover-on-primary {{ $activeSubsubcategoryId == $subsubcategoryItem->id ? 'active' : '' }}">
+                                                            {{ $subsubcategoryItem->name }}
+                                                            <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                                ({{ $subsubcategoryItem->products_count ?? 0 }})
+                                                            </span>
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+
+        <div class="border-bottom pb-4 mb-4">
+            <h4 class="font-size-14 mb-3 font-weight-bold">Brands</h4>
+            @php
+                $activeBrandId = isset($brand) ? $brand->id : null;
+            @endphp
+
+            <!-- First 5 Brands -->
+            @foreach ($brands->take(7) as $brandItem)
+                <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
+                    <a href="{{ route('brand', $brandItem->slug) }}"
+                        class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                            {{ $brandItem->name }}
+                            <span class="text-gray-25 font-size-12 font-weight-normal">
+                                ({{ $brandItem->products_count }})
+                            </span>
+                    </a>
+                </div>
+            @endforeach
+            <!-- End First 5 Brands -->
+
+
+            @if ($brands->count() > 7)
+
+                <!-- Remaining Brands -->
+                <div class="collapse" id="collapseBrand">
+
+                    @foreach ($brands->skip(7) as $brandItem)
+                        <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
+                            <a href="{{ route('brand', $brandItem->slug) }}"
+                                class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                                    {{ $brandItem->name }}
+                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                        ({{ $brandItem->products_count }})
+                                    </span>
+                            </a>
+                        </div>
+                    @endforeach
+
+                </div>
+                <!-- End Remaining Brands -->
+
+
+                <!-- Show More / Less -->
+                <a class="link link-collapse small font-size-13 text-gray-27 d-inline-flex mt-2" data-toggle="collapse"
+                    href="#collapseBrand" role="button" aria-expanded="false" aria-controls="collapseBrand">
+
+                    <span class="link__icon text-gray-27 bg-white">
+                        <span class="link__icon-inner">+</span>
+                    </span>
+
+                    <span class="link-collapse__default">Show more</span>
+                    <span class="link-collapse__active">Show less</span>
+                </a>
+                <!-- End Show More / Less -->
+
+            @endif
+
+        </div>
+
+        <div class="range-slider">
+            <h4 class="font-size-14 mb-3 font-weight-bold">Price</h4>
+            <!-- Range Slider -->
+            <input class="bg-color-red js-range-slider" type="range"
+                data-extra-classes="u-range-slider u-range-slider-indicator u-range-slider-grid" data-type="double"
+                data-grid="false" data-hide-from-to="true" data-prefix="৳" data-min="0" data-max="10000"
+                data-from="{{ request('min_price', 0) }}" data-to="{{ request('max_price', 10000) }}"
+                data-result-min="#rangeSliderExample3MinResult"
+                data-result-max="#rangeSliderExample3MaxResult">
+            <!-- End Range Slider -->
+            <div class="mt-1 text-gray-111 d-flex mb-4 d-flex align-items-center justify-content-between">
+                <div class="">
+                    <span>৳</span>
+                    <span id="rangeSliderExample3MinResult" class=""></span>
+                </div>
+                <div class="">
+                    <span>৳</span>
+                    <span id="rangeSliderExample3MaxResult" class=""></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    </aside>
+</div>
+
+@push('footer_script')
+    <script>
+        (function () {
+            document.querySelectorAll('.category-sidebar').forEach(function (sidebar) {
+                const openButton = sidebar.querySelector('[data-sidebar-open]');
+                const panel = sidebar.querySelector('.category-sidebar__panel');
+                const closeButtons = sidebar.querySelectorAll('[data-sidebar-close]');
+                const closeButton = sidebar.querySelector('.category-sidebar__close');
+
+                if (!openButton || !panel || !closeButton) {
+                    return;
+                }
+
+                function setOpen(isOpen) {
+                    sidebar.classList.toggle('is-open', isOpen);
+                    openButton.setAttribute('aria-expanded', String(isOpen));
+                    document.body.classList.toggle('category-sidebar-open', isOpen);
+
+                    if (isOpen) {
+                        closeButton.focus();
+                    } else {
+                        openButton.focus();
+                    }
+                }
+
+                openButton.addEventListener('click', function () {
+                    setOpen(true);
+                });
+
+                closeButtons.forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        setOpen(false);
+                    });
+                });
+
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                        setOpen(false);
+                    }
+                });
+            });
+        })();
+    </script>
+@endpush

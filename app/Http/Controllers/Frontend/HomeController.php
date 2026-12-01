@@ -41,7 +41,9 @@ class HomeController extends Controller
         $bestProducts = OrderDetails::query()
             ->selectRaw('product_id, SUM(qty) as total_qty')
             ->whereHas('product') // শুধু যেগুলোর Product আছে
-            ->with('product')
+            ->with(['product' => function ($query) {
+                $query->withCount('reviews');
+            }])
             ->groupBy('product_id')
             ->orderByDesc('total_qty')
             ->limit(15)
@@ -53,8 +55,13 @@ class HomeController extends Controller
         });
 
         // Latest Products
-        $latestProducts = Cache::remember('latestProducts', 86400, function () {
-            return Product::where('status', 'active')->select('id', 'name', 'image', 'price', 'slug', 'category_id')->take(21)->latest()->get();
+        $latestProducts = Cache::remember('latestProductsWithReviews', 86400, function () {
+            return Product::where('status', 'active')
+                ->select('id', 'name', 'image', 'price', 'slug', 'category_id')
+                ->withCount('reviews')
+                ->take(21)
+                ->latest()
+                ->get();
         });
 
         $categories = Cache::remember('categories', 86400, function () {
@@ -66,7 +73,7 @@ class HomeController extends Controller
 
         $shopByConcern = Category::whereRaw('LOWER(name) = ?', [strtolower('Shop by concern')])->first();
 
-        $selectedCategories = Cache::remember('selectedCategories', 86400, function () {
+        $selectedCategories = Cache::remember('selectedCategoriesWithProductCardData', 86400, function () {
             return SelectedCategory::query()
                 ->where('status', '1')
                 ->orderBy('priority', 'asc')
@@ -74,7 +81,9 @@ class HomeController extends Controller
                     'category' => function ($q) {
                         $q->where('status', '1');
                     },
-                    'category.activeProducts'
+                    'category.activeProducts' => function ($query) {
+                        $query->withCount('reviews');
+                    }
                 ])
                 ->whereHas('category', function ($q) {
                     $q->where('status', '1');
@@ -91,6 +100,7 @@ class HomeController extends Controller
         }
 
         $recentProducts = Product::whereIn('id', $recentlyViewed)
+            ->withCount('reviews')
             ->get()
             ->sortBy(function ($product) use ($recentlyViewed) {
                 return array_search($product->id, $recentlyViewed);

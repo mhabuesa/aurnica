@@ -187,6 +187,61 @@
 @push('footer_scripts')
     <script>
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
+        let subcategoryRequest = null;
+
+        function loadSubcategoriesByCategory(categoryId, targetSelectId, selectedSubcategoryId = null) {
+            const $select = $(targetSelectId);
+
+            if (subcategoryRequest) {
+                subcategoryRequest.abort();
+            }
+
+            $select.empty();
+
+            if (!categoryId) {
+                $select.append(new Option('Select Subcategory', ''));
+                return;
+            }
+
+            $select.append(new Option('Loading...', ''));
+            $select.prop('disabled', true);
+
+            const url = "{{ route('admin.subsubcategory.get.subcategories', ':id') }}"
+                .replace(':id', encodeURIComponent(categoryId));
+
+            subcategoryRequest = $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
+                success: function(subcategories) {
+                    $select.empty();
+
+                    if (!Array.isArray(subcategories) || subcategories.length === 0) {
+                        $select.append(new Option('No subcategory found', ''));
+                        return;
+                    }
+
+                    $select.append(new Option('Select Subcategory', ''));
+                    subcategories.forEach(function(subcategory) {
+                        const option = new Option(subcategory.name, subcategory.id);
+                        option.selected = Number(selectedSubcategoryId) === Number(subcategory.id);
+                        $select.append(option);
+                    });
+                },
+                error: function(xhr, status) {
+                    if (status === 'abort') {
+                        return;
+                    }
+
+                    $select.empty().append(new Option('Failed to load subcategories', ''));
+                    showToast('Could not load subcategories', 'error');
+                },
+                complete: function() {
+                    $select.prop('disabled', false);
+                    subcategoryRequest = null;
+                }
+            });
+        }
 
         // Toggle subcategory dropdown based on type
         function toggleSubcategoryField() {
@@ -199,7 +254,7 @@
                 $subSelect.prop('required', true);
 
                 const categoryId = $('#category').val();
-                if (categoryId && typeof loadSubcategoriesByCategory === 'function') {
+                if (categoryId) {
                     loadSubcategoriesByCategory(categoryId, '#subcategory', "{{ old('subcategory') }}");
                 }
             } else {
@@ -216,7 +271,7 @@
             });
 
             $('#category').on('change', function() {
-                if ($('#type').val() === 'subcategory' && typeof loadSubcategoriesByCategory === 'function') {
+                if ($('#type').val() === 'subcategory') {
                     loadSubcategoriesByCategory($(this).val(), '#subcategory');
                 }
             });

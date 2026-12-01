@@ -8,13 +8,17 @@ use App\Models\NavMenu;
 use App\Models\NavProduct;
 use App\Models\Product;
 use App\Models\Subcategory;
+use App\Traits\ImageSaveTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class NavMenuController extends Controller
 {
+    use ImageSaveTrait;
+
     public function index()
     {
         $categories = Category::where('status', '1')->orderBy('priority', 'asc')->get();
@@ -53,6 +57,7 @@ class NavMenuController extends Controller
             'priority' => $priority,
             'status' => '1',
         ]);
+        cache()->forget('navCategoriesWithProductPreviews');
 
         return redirect()->route('admin.navMenu.index')->with('success', 'Nav item added successfully.');
     }
@@ -63,6 +68,7 @@ class NavMenuController extends Controller
 
         try {
             $data->delete();
+            cache()->forget('navCategoriesWithProductPreviews');
         } catch (\Exception $e) {
             Log::error($e);
 
@@ -86,6 +92,7 @@ class NavMenuController extends Controller
             $data->update([
                 'status' => $data->status == '1' ? '0' : '1',
             ]);
+            cache()->forget('navCategoriesWithProductPreviews');
         } catch (\Exception $e) {
             Log::error($e);
 
@@ -119,6 +126,7 @@ class NavMenuController extends Controller
             $navCategory->update([
                 'priority' => $request->priority,
             ]);
+            cache()->forget('navCategoriesWithProductPreviews');
 
             Session::flash('success', 'Priority updated successfully.');
 
@@ -148,15 +156,23 @@ class NavMenuController extends Controller
     public function navItem_store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:255|unique:nav_menus,name',
+            'icon' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
         ]);
 
         $maxPriority = NavMenu::max('priority') ?? 0;
         $priority = $maxPriority + 1;
 
+        $slug = Str::slug($request->name);
+        $icon = $request->hasFile('icon')
+            ? $this->saveImage('navmenu_icon', $request->file('icon'))
+            : null;
+
 
         NavMenu::create([
             'name' => $request->name,
+            'slug' => $slug,
+            'icon' => $icon,
             'priority' => $priority,
         ]);
 
@@ -168,29 +184,50 @@ class NavMenuController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'id' => 'required|exists:nav_menus,id',
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:nav_menus,name,' . $request->id,
+            'slug' => 'required|string|max:255|unique:nav_menus,slug,' . $request->id,
             'priority' => 'required|integer|min:0',
+            'icon' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg,webp|max:2048',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'errors' => $validator->errors(),
-            ]);
+            ], 422);
         }
+
+        $newIcon = null;
 
         try {
             $navMenu = NavMenu::findOrFail($request->id);
+            $oldIcon = $navMenu->icon;
+
+            if ($request->hasFile('icon')) {
+                $newIcon = $this->saveImage('navmenu_icon', $request->file('icon'));
+            }
+
             $navMenu->update([
                 'name' => $request->name,
+                'slug' => $request->slug,
                 'priority' => $request->priority,
+                'icon' => $newIcon ?? $oldIcon,
             ]);
+
+            if ($newIcon && $oldIcon) {
+                $this->deleteImage(public_path($oldIcon));
+            }
 
             Session::flash('success', 'Menu updated successfully.');
 
             return response()->json([
                 'success' => true,
+                'message' => 'Menu updated successfully.',
             ]);
         } catch (\Exception $e) {
+            if ($newIcon) {
+                $this->deleteImage(public_path($newIcon));
+            }
+
             Log::error($e);
 
             return response()->json([

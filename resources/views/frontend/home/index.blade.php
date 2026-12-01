@@ -444,11 +444,62 @@
         .brand-carousel {
             padding-bottom: 10px;
         }
+    </style>
 
-        /* Hide Brand Carousel Arrows */
-        .brand-carousel .slick-arrow,
-        .brand-carousel .u-slick__arrow {
-            display: none !important;
+    <style>
+        .concern-section .concern-carousel {
+            overflow: visible;
+        }
+
+        /* ছবির সাইজ যেটাই হোক, কন্টেইনারে একদম ফিক্সড সাইজে ফিট হবে */
+        .concern-section .concern-img-box {
+            width: 250px;
+            height: 173px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .concern-section .concern-img-box img {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            object-fit: cover !important;
+            object-position: center !important;
+            display: block;
+            margin: 0 !important;
+        }
+
+        .concern-section .concern-arrow {
+            width: 34px;
+            height: 34px;
+            top: 87.5px;
+            /* 175px ছবির ঠিক মাঝখানে */
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            font-size: 16px;
+        }
+
+        .concern-section .concern-arrow-prev {
+            left: 0 !important;
+            right: auto !important;
+        }
+
+        .concern-section .concern-arrow-next {
+            right: 0 !important;
+            left: auto !important;
+        }
+
+        @media (max-width: 767.98px) {
+            .concern-section .concern-img-box {
+                height: 145px;
+            }
+
+            .concern-section .concern-arrow {
+                top: 72.5px;
+            }
         }
     </style>
 @endpush
@@ -467,7 +518,7 @@
 
                         @foreach ($mainBanners as $banner)
                             <div class="js-slide">
-                                <a href="{{ $banner->url ?? '#' }}">
+                                <a href="{{ $banner->url ?? '#' }}" class="m-auto">
                                     <img src="{{ asset($banner->image) }}" alt="Banner"
                                         class="img-fluid w-100 banner-image" loading="eager" fetchpriority="high"
                                         decoding="async">
@@ -684,7 +735,7 @@
         <!-- End Full banner -->
 
         {{-- ShopBy Concern --}}
-        <div class="mb-3 position-relative">
+        {{-- <div class="mb-3 position-relative">
             <!-- Header Section -->
             <div class="d-flex align-items-center mb-3">
                 <span class="bg-danger d-inline-block mr-2" style="width: 4px; height: 22px;"></span>
@@ -701,13 +752,13 @@
                 data-responsive='[{
             "breakpoint": 992,
             "settings": { "slidesToShow": 4 }
-        }, {
-            "breakpoint": 768,
-            "settings": { "slidesToShow": 3 }
-        }, {
-            "breakpoint": 554,
-            "settings": { "slidesToShow": 2 }
-        }]'>
+            }, {
+                "breakpoint": 768,
+                "settings": { "slidesToShow": 3 }
+            }, {
+                "breakpoint": 554,
+                "settings": { "slidesToShow": 2 }
+            }]'>
 
                 @foreach ($shopByConcern->subcategories as $subcategory)
                     <div class="js-slide px-2">
@@ -718,7 +769,8 @@
                                     src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
                             </div>
                             <!-- Label Container -->
-                            <div class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center">
+                            <div
+                                class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center">
                                 {{ $subcategory->name }}
                             </div>
                         </a>
@@ -726,7 +778,55 @@
                 @endforeach
 
             </div>
-        </div>
+        </div> --}}
+
+
+        @if (!empty($shopByConcern) && !empty($shopByConcern->subcategories) && count($shopByConcern->subcategories) > 0)
+            {{-- ShopBy Concern --}}
+            <div class="mb-3 position-relative concern-section">
+                <!-- Header Section -->
+                <div class="d-flex align-items-center mb-3">
+                    <span class="bg-danger d-inline-block mr-2" style="width: 4px; height: 22px;"></span>
+                    <h3 class="section-title mb-0 font-weight-bold font-size-22 text-dark">Shop by concern</h3>
+                </div>
+
+                <!-- Carousel Wrapper -->
+                <div class="js-slick-carousel u-slick brand-carousel position-relative concern-carousel"
+                    data-slides-show="5" data-slides-scroll="1" data-arrows="true"
+                    data-arrows-classes="d-flex justify-content-center align-items-center position-absolute z-index-2 rounded-circle bg-white shadow-sm concern-arrow"
+                    data-arrow-left-classes="fa fa-angle-left concern-arrow-prev"
+                    data-arrow-right-classes="fa fa-angle-right concern-arrow-next" data-autoplay="false"
+                    data-speed="600" data-infinite="true"
+                    data-responsive='[{
+                "breakpoint": 992,
+                "settings": { "slidesToShow": 4 }
+            }, {
+                "breakpoint": 768,
+                "settings": { "slidesToShow": 3 }
+            }, {
+                "breakpoint": 554,
+                "settings": { "slidesToShow": 2 }
+            }]'>
+
+                    @foreach ($shopByConcern->subcategories as $subcategory)
+                        <div class="js-slide px-2">
+                            <a href="#" class="d-block text-decoration-none m-auto group">
+                                <!-- Fixed Size Image Box -->
+                                <div class="concern-img-box">
+                                    <img src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
+                                </div>
+                                <!-- Label Container -->
+                                <div
+                                    class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                                    {{ $subcategory->name }}
+                                </div>
+                            </a>
+                        </div>
+                    @endforeach
+
+                </div>
+            </div>
+        @endif
 
         <!-- End Banner -->
         <!-- Todays Deal products -->
@@ -780,19 +880,7 @@
                                                     </a>
                                                 </h5>
 
-                                                {{-- Product Price --}}
-                                                <div class="product-price-custom text-black">
-                                                    ৳ {{ productPrice($product->id) }}
-                                                </div>
-
-                                                {{-- Add to Cart Button --}}
-                                                <div class="product-cart-custom">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                        data-product-id="{{ $product->id }}">
-                                                        <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                    </button>
-                                                </div>
+                                                @include('frontend.product.partials.card-details')
 
                                             </div>
                                         </div>
@@ -888,20 +976,7 @@
                                                     </a>
                                                 </h5>
 
-                                                {{-- Product Price --}}
-                                                <div class="product-price-custom text-black">
-                                                    ৳
-                                                    {{ function_exists('productPrice') ? productPrice($product->id) : $product->price ?? 0 }}
-                                                </div>
-
-                                                {{-- Add to Cart Button --}}
-                                                <div class="product-cart-custom">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                        data-product-id="{{ $product->id }}">
-                                                        <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                    </button>
-                                                </div>
+                                                @include('frontend.product.partials.card-details')
 
                                             </div>
                                         </div>
@@ -967,19 +1042,7 @@
                                                     </a>
                                                 </h5>
 
-                                                {{-- Product Price --}}
-                                                <div class="product-price-custom text-black">
-                                                    ৳ {{ productPrice($product->id) }}
-                                                </div>
-
-                                                {{-- Add to Cart Button --}}
-                                                <div class="product-cart-custom">
-                                                    <button type="button"
-                                                        class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                        data-product-id="{{ $product->id }}">
-                                                        <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                    </button>
-                                                </div>
+                                                @include('frontend.product.partials.card-details')
 
                                             </div>
                                         </div>
@@ -1096,19 +1159,7 @@
                                                 </a>
                                             </h5>
 
-                                            {{-- Product Price --}}
-                                            <div class="product-price-custom text-black">
-                                                ৳ {{ productPrice($product->id) }}
-                                            </div>
-
-                                            {{-- Add to Cart Button --}}
-                                            <div class="product-cart-custom">
-                                                <button type="button"
-                                                    class="btn btn-primary btn-sm text-white w-100 border-primary rounded transition-3d-hover py-2 ajax-add-to-cart"
-                                                    data-product-id="{{ $product->id }}">
-                                                    <i class="ec ec-add-to-cart"></i> Add to Cart
-                                                </button>
-                                            </div>
+                                            @include('frontend.product.partials.card-details')
 
                                         </div>
                                     </div>

@@ -13,12 +13,15 @@
     <meta name="description" content="Sunnah AtoZ">
     <meta name="keywords" content="Sunnah AtoZ">
     <meta name="author" content="Sunnah AtoZ">
-    <link rel="icon" href="{{ asset_v(setting()->favicon) }}" type="image/x-icon">
-    <link rel="apple-touch-icon" href="{{ asset_v(setting()->favicon) }}">
+    @php
+        $favicon = setting()->favicon ?: 'favicon.ico';
+    @endphp
+    <link rel="icon" href="{{ asset_v($favicon) }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ asset_v($favicon) }}">
     <meta name="title-color" content="#ff9900">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Sunnah AtoZ">
-    <meta name="msapplication-TileImage" content="{{ asset_v(setting()->favicon) }}">
+    <meta name="msapplication-TileImage" content="{{ asset_v($favicon) }}">
     <meta name="msapplication-TileColor" content="#FFFFFF">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
@@ -30,7 +33,6 @@
         rel="stylesheet">
 
     <!-- CSS Implementing Plugins -->
-    <link rel="stylesheet" href="{{ asset_v('frontend/assets/vendor/font-awesome/css/fontawesome-all.min.css') }}">
     <link rel="stylesheet" href="{{ asset_v('frontend/assets/css/font-electro.css') }}">
 
     <link rel="stylesheet" href="{{ asset_v('frontend/assets/vendor/animate.css/animate.min.css') }}">

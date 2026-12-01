@@ -7,11 +7,15 @@ use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\FeaturedProduct;
+use App\Models\NavMenu;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\Subcategory;
+use App\Models\Subsubcategory;
 use App\Models\TodaysDeal;
 use App\Services\CartService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -31,8 +35,9 @@ class ProductController extends Controller
                 'brand',
                 'meta',
                 'galleries',
-                'variations'
+                'variations',
             )
+            ->withCount('reviews')
             ->first();
 
         // Store product in recently viewed
@@ -58,21 +63,53 @@ class ProductController extends Controller
         ));
     }
 
-    public function products()
+    public function products(Request $request)
     {
-        $categories = Category::where('status', 1)
-            ->withCount(['products' => function ($query) {
-                $query->where('status', 'active');
-            }])
-            ->get(['id', 'name']);
+        $query = Product::where('status', 'active')
+            ->withCount('reviews');
 
-        $brands = Brand::where('status', 1)
-            ->withCount(['products' => function ($query) {
-                $query->where('status', 'active');
-            }])
-            ->get(['id', 'name']);
+        if ($request->filled('min_price') && $request->filled('max_price')) {
+            $query->whereBetween('price', [
+                $request->query('min_price'),
+                $request->query('max_price'),
+            ]);
+        }
+
+        switch ($request->query('sort')) {
+            case 'low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'aToz':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'zToa':
+                $query->orderBy('name', 'desc');
+                break;
+            case 'pop':
+                $query->withCount('orderDetails')
+                    ->orderBy('order_details_count', 'desc');
+                break;
+            default:
+                $query->latest();
+                break;
+        }
+
+        $products = $query->orderBy('id', 'desc')->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
         $banner = Banner::where('type', 'product_banner')->first();
-        return view('frontend.product.all_products', compact('categories', 'brands', 'banner'));
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        return view('frontend.product.all_products', compact(
+            'categories',
+            'brands',
+            'banner',
+            'products'
+        ));
     }
 
     public function ajaxProducts(Request $request)
@@ -81,6 +118,7 @@ class ProductController extends Controller
 
             $query = Product::query()
                 ->where('status', 'active')
+                ->withCount('reviews')
                 ->with([
                     'orderDetails',
                     'category',
@@ -162,24 +200,83 @@ class ProductController extends Controller
         }
     }
 
-    public function category_products($slug)
+    public function category_products(Request $request, $slug)
     {
-        $category = Category::where('slug', $slug)->first();
-        $category_id = $category->id;
+        $category = Category::where('slug', $slug)->firstOrFail();
+        $products = Product::where('category_id', $category->id)
+            ->withCount('reviews')
+            ->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
+        $category->load(['subcategories' => function ($query) {
+            $query->where('status', 1)
+                ->select('subcategories.*')
+                ->addSelect([
+                    'preview_image' => Product::select('image')
+                        ->whereColumn('subcategory_id', 'subcategories.id')
+                        ->where('status', 'active')
+                        ->orderBy('id')
+                        ->limit(1),
+                ]);
+        }]);
         $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        $products = Product::where('category_id', $category_id)
-            ->paginate(21);
-        return view('frontend.category.category_product', compact('category', 'banner', 'products'));
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        return view('frontend.category.category_product', compact('category', 'banner', 'products', 'categories', 'brands'));
     }
 
-    public function subcategory_products($slug)
+    public function subcategory_products(Request $request, $slug)
     {
-        $subcategory = Subcategory::where('slug', $slug)->first();
-        $subcategory_id = $subcategory->id;
+        $subcategory = Subcategory::with('category')->where('slug', $slug)->firstOrFail();
+        $products = Product::where('subcategory_id', $subcategory->id)
+            ->withCount('reviews')
+            ->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
+        $subcategory->load(['subsubcategories' => function ($query) {
+            $query->where('status', 1)
+                ->select('subsubcategories.*')
+                ->addSelect([
+                    'preview_image' => Product::select('image')
+                        ->whereColumn('subsubcategory_id', 'subsubcategories.id')
+                        ->where('status', 'active')
+                        ->orderBy('id')
+                        ->limit(1),
+                ]);
+        }]);
+        $category = $subcategory->category;
         $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        $products = Product::where('subcategory_id', $subcategory_id)
-            ->paginate(21);
-        return view('frontend.subcategory.subcategory_product', compact('subcategory', 'banner', 'products'));
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        return view('frontend.subcategory.subcategory_product', compact('category', 'subcategory', 'banner', 'products', 'categories', 'brands'));
+    }
+
+    public function subsubcategory_products(Request $request, $slug)
+    {
+        $subsubcategory = Subsubcategory::where('slug', $slug)->firstOrFail();
+        $products = Product::where('subsubcategory_id', $subsubcategory->id)
+            ->withCount('reviews')
+            ->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
+        $subsubcategory->load('subcategory.category');
+        $subcategory = $subsubcategory->subcategory;
+        $category = $subcategory->category;
+        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        return view('frontend.subcategory.subcategory_product', compact(
+            'category',
+            'subcategory',
+            'subsubcategory',
+            'banner',
+            'products',
+            'categories',
+            'brands'
+        ));
     }
 
 
@@ -190,14 +287,83 @@ class ProductController extends Controller
         return view('frontend.brand.brand_list', compact('brands'));
     }
 
-    public function brand_product($slug)
+    public function brand_product(Request $request, $slug)
     {
-        $brand = Brand::where('slug', $slug)->first();
-        $brand_id = $brand->id;
+        $brand = Brand::where('slug', $slug)->firstOrFail();
+        $products = Product::where('brand_id', $brand->id)
+            ->withCount('reviews')
+            ->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
         $banner = Banner::where('type', 'product_banner')->first();
-        $products = Product::where('brand_id', $brand_id)
-            ->paginate(21);
-        return view('frontend.brand.brand_product', compact('brand', 'banner', 'products'));
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        return view('frontend.brand.brand_product', compact(
+            'brand',
+            'banner',
+            'products',
+            'categories',
+            'brands'
+        ));
+    }
+
+    public function navMenuProducts(Request $request, $slug)
+    {
+        $navMenu = NavMenu::where('slug', $slug)
+            ->where('status', 1)
+            ->firstOrFail();
+
+        $query = Product::where('status', 'active')
+            ->whereIn('id', $navMenu->navProducts()->select('product_id'))
+            ->withCount('reviews');
+
+        if ($request->filled('min_price') && $request->filled('max_price')) {
+            $query->whereBetween('price', [
+                $request->query('min_price'),
+                $request->query('max_price'),
+            ]);
+        }
+
+        switch ($request->query('sort')) {
+            case 'low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'aToz':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'zToa':
+                $query->orderBy('name', 'desc');
+                break;
+            case 'pop':
+                $query->withCount('orderDetails')
+                    ->orderBy('order_details_count', 'desc');
+                break;
+            default:
+                $query->latest();
+                break;
+        }
+
+        $products = $query->orderBy('id', 'desc')->paginate(20);
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
+        $banner = Banner::where('type', 'product_banner')
+            ->where('status', 1)
+            ->first();
+        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+
+        return view('frontend.navmenu.navmenu_product', compact(
+            'navMenu',
+            'banner',
+            'products',
+            'categories',
+            'brands'
+        ));
     }
 
     public function supperDeals()
@@ -289,5 +455,50 @@ class ProductController extends Controller
             json_encode($recentlyViewed),
             60 * 24 * 30
         );
+    }
+
+    private function categorySidebarData(): array
+    {
+        $categories = Category::where('status', 1)->orderBy('priority', 'asc')
+            ->with(['subcategories' => function ($query) {
+                $query->where('status', 1)
+                    ->with(['subsubcategories' => function ($query) {
+                        $query->where('status', 1);
+                    }]);
+            }])
+            ->get(['id', 'name', 'slug']);
+
+        $categories->loadCount('products');
+
+        $subcategoryModels = [];
+        $subsubcategoryModels = [];
+        foreach ($categories as $category) {
+            foreach ($category->subcategories as $subcategory) {
+                $subcategoryModels[] = $subcategory;
+                foreach ($subcategory->subsubcategories as $subsubcategory) {
+                    $subsubcategoryModels[] = $subsubcategory;
+                }
+            }
+        }
+
+        (new EloquentCollection($subcategoryModels))
+            ->loadCount('products');
+        (new EloquentCollection($subsubcategoryModels))
+            ->loadCount('products');
+
+        $brands = Brand::where('status', 1)
+            ->orderBy('priority', 'asc')
+            ->withCount('products')
+            ->get(['id', 'name']);
+
+        return compact('categories', 'brands');
+    }
+
+    private function productPageResponse(LengthAwarePaginator $products)
+    {
+        return response()->json([
+            'html' => view('frontend.product.partials.product-items', compact('products'))->render(),
+            'hasMore' => $products->hasMorePages(),
+        ]);
     }
 }

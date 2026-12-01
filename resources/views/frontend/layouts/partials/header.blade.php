@@ -239,6 +239,140 @@
                                             aria-labelledby="blogSubMenu">Blog </a>
                                     </li>
                                     <!-- End Blog Styles -->
+
+                                    @foreach ($navCategories as $data)
+                                        @if ($data->type === 'category' && $data->category)
+                                            <li class="nav-item u-header__nav-item nav-category-item">
+                                                <a class="nav-link u-header__nav-link"
+                                                    href="{{ route('category', $data->category->slug) }}">
+                                                    {{ $data->category->name }}
+                                                </a>
+
+                                                @if ($data->category->subcategories->isNotEmpty())
+                                                    <div
+                                                        class="nav-category-dropdown all-cat-mega-panel nav-category-dropdown--category">
+                                                        <div class="card-body p-4 bg-white shadow-lg border rounded">
+                                                            <div class="row">
+                                                                @foreach ($data->category->subcategories as $subcategory)
+                                                                    <div
+                                                                        class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4 d-flex">
+                                                                        <div
+                                                                            class="all-cat-card w-100 p-3 border rounded bg-white d-flex flex-column justify-content-between">
+                                                                            <div>
+                                                                                <h6
+                                                                                    class="all-cat-title font-weight-bold mb-3">
+                                                                                    <a href="{{ route('subcategory', $subcategory->slug) }}"
+                                                                                        class="text-dark text-decoration-none">
+                                                                                        {{ $subcategory->name }}
+                                                                                    </a>
+                                                                                </h6>
+
+                                                                                <div
+                                                                                    class="all-cat-img-box text-center mb-3">
+                                                                                    <a
+                                                                                        href="{{ route('subcategory', $subcategory->slug) }}">
+                                                                                        @if ($subcategory->logo)
+                                                                                            <img src="{{ asset($subcategory->logo) }}"
+                                                                                                alt="{{ $subcategory->name }}"
+                                                                                                class="img-fluid all-cat-img">
+                                                                                        @else
+                                                                                            <span
+                                                                                                class="nav-category-dropdown__placeholder">
+                                                                                                {{ mb_substr($subcategory->name, 0, 1) }}
+                                                                                            </span>
+                                                                                        @endif
+                                                                                    </a>
+                                                                                </div>
+
+                                                                                @if ($subcategory->subsubcategories->isNotEmpty())
+                                                                                    <ul
+                                                                                        class="list-unstyled all-cat-sublist mb-2">
+                                                                                        @foreach ($subcategory->subsubcategories->take(4) as $subsubcategory)
+                                                                                            <li class="mb-2">
+                                                                                                <a class="all-cat-sublink text-decoration-none"
+                                                                                                    href="{{ route('subsubcategory', $subsubcategory->slug) }}">
+                                                                                                    {{ $subsubcategory->name }}
+                                                                                                </a>
+                                                                                            </li>
+                                                                                        @endforeach
+                                                                                    </ul>
+                                                                                @endif
+                                                                            </div>
+
+                                                                            @if ($subcategory->subsubcategories->count() > 4)
+                                                                                <div class="mt-1">
+                                                                                    <a href="{{ route('subcategory', $subcategory->slug) }}"
+                                                                                        class="all-cat-view-all font-weight-bold text-decoration-none">
+                                                                                        View All
+                                                                                    </a>
+                                                                                </div>
+                                                                            @endif
+                                                                        </div>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </li>
+                                        @elseif ($data->type === 'subcategory' && $data->subcategory)
+                                            <li class="nav-item u-header__nav-item nav-category-item">
+                                                <a class="nav-link u-header__nav-link"
+                                                    href="{{ route('subcategory', $data->subcategory->slug) }}">
+                                                    {{ $data->subcategory->name }}
+                                                </a>
+
+                                                @if ($data->subcategory->subsubcategories->isNotEmpty())
+                                                    <div
+                                                        class="nav-category-dropdown all-cat-mega-panel nav-category-dropdown--subcategory">
+                                                        <div class="card-body p-4 bg-white shadow-lg border rounded">
+                                                            <div
+                                                                class="nav-category-dropdown__subsubcategory-grid">
+                                                                @foreach ($data->subcategory->subsubcategories as $subsubcategory)
+                                                                    <a class="nav-category-dropdown__subsubcategory-tile"
+                                                                        href="{{ route('subsubcategory', $subsubcategory->slug) }}">
+                                                                        <span
+                                                                            class="nav-category-dropdown__subsubcategory-image">
+                                                                            @if ($subsubcategory->preview_image)
+                                                                                <img src="{{ asset($subsubcategory->preview_image) }}"
+                                                                                    alt="{{ $subsubcategory->name }}"
+                                                                                    loading="lazy">
+                                                                            @else
+                                                                                <span
+                                                                                    class="nav-category-dropdown__placeholder">
+                                                                                    {{ mb_substr($subsubcategory->name, 0, 1) }}
+                                                                                </span>
+                                                                            @endif
+                                                                        </span>
+                                                                        <span
+                                                                            class="nav-category-dropdown__subsubcategory-name">
+                                                                            {{ $subsubcategory->name }}
+                                                                        </span>
+                                                                    </a>
+                                                                @endforeach
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </li>
+                                        @endif
+                                    @endforeach
+
+                                    @foreach ($navMenus as $navMenu)
+                                        <li class="nav-item u-header__nav-item nav-category-item navMenu">
+                                            <a class="nav-link u-header__nav-link"
+                                                href="{{ route('navmenu.products', $navMenu->slug) }}">
+                                                @if ($navMenu->icon)
+                                                    <img src="{{ asset($navMenu->icon) }}"
+                                                        alt=""
+                                                        style="width: 20px; height: 20px; object-fit: contain; margin-right: 6px;">
+                                                @else
+                                                    <i class="fas fa-th-large mr-1" aria-hidden="true"></i>
+                                                @endif
+                                                {{ $navMenu->name }}
+                                            </a>
+                                        </li>
+                                    @endforeach
                                 </ul>
                             </div>
                             <!-- End Navigation -->

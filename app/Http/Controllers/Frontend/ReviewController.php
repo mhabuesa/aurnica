@@ -12,10 +12,14 @@ class ReviewController extends Controller
 {
     public function store(Request $request)
     {
+        if (!auth('customer')->check()) {
+            return redirect()->route('customer.login')
+                ->with('error', 'Please log in before submitting a review.');
+        }
+
         // Validate the request data
         $request->validate([
             'product_id' => 'required|exists:products,id',
-            'customer_id' => 'required|exists:customers,id',
             'review' => 'required|string|max:1000',
             'rating' => 'required|integer|min:1|max:5',
         ]);
@@ -88,19 +92,23 @@ class ReviewController extends Controller
         $product = Product::findOrFail($productId);
 
         $ratingCounts = Review::where('product_id', $product->id)
+            ->where('status', '1')
             ->selectRaw('rating, COUNT(*) as total')
             ->groupBy('rating')
             ->pluck('total', 'rating');
 
         $totalReviews = Review::where('product_id', $product->id)
+            ->where('status', '1')
             ->count();
         Log::info('Total reviews for product ID: ' . $productId . ' = ' . $totalReviews);
 
         $averageRating = Review::where('product_id', $product->id)
+            ->where('status', '1')
             ->avg('rating');
 
         $reviews = Review::where('product_id', $product->id)
             ->with('customer:id,name')
+            ->where('status', '1')
             ->latest()
             ->paginate(10);
 
