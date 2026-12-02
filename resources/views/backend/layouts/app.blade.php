@@ -74,8 +74,6 @@
     <!-- Main JS -->
     <script src="{{ asset('assets') }}/js/oneui.app.min-5.12.js"></script>
     <script src="{{ asset('assets') }}/js/lib/jquery.min.js"></script>
-    <script src="{{ asset('assets') }}/js/plugins/chart.js/chart.umd.js"></script>
-    <script src="{{ asset('assets') }}/js/pages/be_pages_dashboard.min.js"></script>
 
 
     <script>

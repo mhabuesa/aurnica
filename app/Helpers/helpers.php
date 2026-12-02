@@ -128,14 +128,20 @@ if (!function_exists('setting')) {
 if (!function_exists('ordersCount')) {
     function ordersCount($status)
     {
-        $orders = '';
-        if ($status == 'all') {
-            $orders = Order::all()->count();
-        } else {
-            $orders = Order::where('order_status', $status)->count();
+        $request = request();
+        $counts = $request->attributes->get('admin_order_counts');
+
+        if ($counts === null) {
+            $counts = Order::query()
+                ->selectRaw('order_status, COUNT(*) AS aggregate')
+                ->groupBy('order_status')
+                ->pluck('aggregate', 'order_status')
+                ->all();
+            $counts['all'] = array_sum($counts);
+            $request->attributes->set('admin_order_counts', $counts);
         }
 
-        return $orders;
+        return $counts[$status] ?? 0;
     }
 }
 

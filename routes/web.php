@@ -60,6 +60,7 @@
 
     Route::middleware('auth')->name('admin.')->prefix('admin')->group(function () {
         Route::controller(HomeController::class)->group(function () {
+            Route::get('/dashboard/analytics', 'dashboardAnalytics')->name('dashboard.analytics')->middleware('permission:dashboard.view');
             Route::get('/dashboard', 'dashboard')->name('dashboard')->middleware('permission:dashboard.view');
         });
 

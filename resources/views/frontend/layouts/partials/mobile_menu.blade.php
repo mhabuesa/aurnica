@@ -77,26 +77,19 @@
                             <hr>
 
                             <li class="u-has-submenu u-header-collapse__submenu mt-1 font-weight-bold">
-                                <a class="u-header-collapse__nav-link p-0" href="{{ route('supper.deals') }}">সেরা অফার
+                                <a class="u-header-collapse__nav-link p-0" href="{{ route('supper.deals') }}">Supper Deals
                                 </a>
                             </li>
                             <li class="u-has-submenu u-header-collapse__submenu mt-1 font-weight-bold">
                                 <a class="u-header-collapse__nav-link p-0" href="{{ route('brands') }}">
-                                    ব্র্যান্ড
+                                    Brands
                                 </a>
                             </li>
                             <li class="u-has-submenu u-header-collapse__submenu mt-1 font-weight-bold">
                                 <a class="u-header-collapse__nav-link p-0" href="{{ route('blog') }}">
-                                    ব্লগ পোষ্ট
+                                    Blog
                                 </a>
                             </li>
-
-                            <li class="nav-item u-header__nav-last-item mt-1">
-                                <a class="u-header-collapse__nav-link text-primary font-weight-bold p-0"  href="{{route('charity.index')}}">
-                                    ছ্বদাকাহ ও চ্যারিটি <i class="fas fa-donate ml-1"></i>
-                                </a>
-                            </li>
-
                         </ul>
                         <!-- End List -->
                     </div>
