@@ -398,44 +398,6 @@
                 </li>
                 @endcanany
 
-                @canany(['campaigns.view', 'campaigns.manage'])
-                <li class="nav-main-item {{ request()->routeIs('admin.campaign.*') ? 'open' : '' }}">
-                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                        aria-expanded="false" href="#">
-                        <i class="nav-main-link-icon fa-solid fa-rocket"></i>
-                        <span class="nav-main-link-name">Campaign Setup</span>
-                    </a>
-                    <ul class="nav-main-submenu">
-                        <li class="nav-main-item">
-                            <a class="nav-main-link {{ request()->routeIs('admin.campaign.product') ? 'active' : '' }}"
-                                href="{{ route('admin.campaign.product') }}">
-                                <span class="nav-main-link-name">
-                                    <i class="fas fa-cart-shopping me-2"></i> Product
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link {{ request()->routeIs('admin.campaign.index') ? 'active' : '' }}"
-                                href="{{ route('admin.campaign.index') }}">
-                                <span class="nav-main-link-name">
-                                    <i class="fa-solid fa-fire me-2"></i> Campaign
-                                </span>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-                @endcanany
-                @canany(['sms.view', 'sms.manage'])
-                <li class="nav-main-item">
-                    <a class="nav-main-link {{ request()->routeIs('admin.sms.index') ? 'active' : '' }}"
-                        href="{{ route('admin.sms.index') }}">
-                        <span class="nav-main-link-name">
-                            <i class="fa-solid fa-comment-sms me-2"></i>
-                            SMS Campaign
-                        </span>
-                    </a>
-                </li>
-                @endcanany
 
                 @canany(['charity.view', 'charity.manage'])
                 {{-- Charity --}}
