@@ -506,10 +506,10 @@
                                 <li><strong class="text-dark fw-5">Sold :</strong>
                                     {{ shortNumber($product->orderDetails->sum('qty')) }}</li>
                                 <li class="product-stock-availability">
-                                    <strong class="{{ $initialStock > 0 ? 'text-dark' : 'text-danger' }} fw-5"> {{ $initialStock > 0 ? 'In Stock:' : 'Out of Stock' }}</strong>
+                                    <strong id="stock_status" class="{{ $initialStock > 0 ? 'text-dark' : 'text-danger' }} fw-5">{{ $initialStock > 0 ? 'In Stock:' : 'Out of Stock' }}</strong>
                                     <span id="stock_value"
                                         class="{{ $initialStock > 0 ? 'text-green' : 'text-danger' }} font-weight-bold">
-                                        {{ $initialStock > 0 ? $initialStock : ' ' }}
+                                        {{ $initialStock > 0 ? $initialStock : '' }}
                                     </span>
                                 </li>
                             </ul>
@@ -1087,6 +1087,7 @@
             const priceElement = document.getElementById('product_price');
             const originalPriceElement = document.getElementById('product_original_price');
             const savingsElement = document.getElementById('product_savings');
+            const stockStatusElement = document.getElementById('stock_status');
             const stockElement = document.getElementById('stock_value');
             const quantityInput = document.getElementById('sidebar_qty');
             const purchaseButtons = document.querySelectorAll('[data-product-purchase-button]');
@@ -1157,13 +1158,23 @@
             function updateStock() {
 
                 if (stockElement) {
-                    stockElement.textContent = currentStock > 0 ? currentStock ;
+                    stockElement.textContent = currentStock > 0 ? currentStock : '';
                     stockElement.classList.toggle('text-green', currentStock > 0);
                     stockElement.classList.toggle('text-danger', currentStock <= 0);
                 }
 
+                if (stockStatusElement) {
+                    stockStatusElement.textContent = currentStock > 0 ? 'In Stock:' : 'Out of Stock';
+                    stockStatusElement.classList.toggle('text-dark', currentStock > 0);
+                    stockStatusElement.classList.toggle('text-danger', currentStock <= 0);
+                }
+
                 if (quantityInput) {
                     quantityInput.max = currentStock > 0 ? Math.min(10, currentStock) : 1;
+                    quantityInput.value = Math.min(
+                        Math.max(parseInt(quantityInput.value, 10) || 1, 1),
+                        parseInt(quantityInput.max, 10)
+                    );
                 }
 
                 purchaseButtons.forEach(function(button) {
@@ -1205,8 +1216,10 @@
                         return;
                     }
 
-                    currentPrice = parseFloat(selectedOption.dataset.price) || 0;
-                    currentStock = parseInt(selectedOption.dataset.stock, 10) || 0;
+                    const selectedPrice = Number(selectedOption.dataset.price);
+                    const selectedStock = Number.parseInt(selectedOption.dataset.stock, 10);
+                    currentPrice = Number.isFinite(selectedPrice) ? selectedPrice : 0;
+                    currentStock = Number.isFinite(selectedStock) ? Math.max(0, selectedStock) : 0;
 
                     if (this.matches('.product-variation-radio')) {
                         document.querySelectorAll('.product-variation-option').forEach(function(option) {
@@ -1301,10 +1314,10 @@
                     return;
                 }
 
-                currentPrice = parseFloat(selectedOption.dataset.price) || currentPrice;
-                if (selectedOption.dataset.stock !== undefined && selectedOption.dataset.stock !== '') {
-                    currentStock = parseInt(selectedOption.dataset.stock, 10);
-                }
+                const selectedPrice = Number(selectedOption.dataset.price);
+                const selectedStock = Number.parseInt(selectedOption.dataset.stock, 10);
+                currentPrice = Number.isFinite(selectedPrice) ? selectedPrice : currentPrice;
+                currentStock = Number.isFinite(selectedStock) ? Math.max(0, selectedStock) : currentStock;
 
                 updatePrice();
                 updateStock();
