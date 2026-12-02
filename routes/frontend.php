@@ -150,6 +150,13 @@ Route::middleware('customer')->name('customer.')->prefix('customer')->group(func
     Route::controller(DashboardController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
         Route::get('/orders', 'orders')->name('orders');
+        Route::get('/orders/{orderId}/invoice', 'invoice')->name('orders.invoice');
+        Route::post('/orders/{orderId}/cancel', 'cancelOrder')->name('orders.cancel');
         Route::get('/profile', 'profile')->name('profile');
+        Route::put('/profile', 'updateProfile')->name('profile.update');
+        Route::get('/address', 'address')->name('address');
+        Route::put('/address', 'updateAddress')->name('address.update');
+        Route::get('/settings', 'settings')->name('settings');
+        Route::put('/settings/password', 'updatePassword')->name('settings.password');
     });
 });

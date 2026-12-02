@@ -105,6 +105,6 @@ class AuthController extends Controller
     public function logout()
     {
         Auth::guard('customer')->logout();
-        return redirect('/')->with('success', 'Welcome Back');
+        return redirect('/')->with('success', 'You have been logged out.');
     }
 }

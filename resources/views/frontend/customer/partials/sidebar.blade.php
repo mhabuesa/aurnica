@@ -1,76 +1,32 @@
-<div class="col-lg-3 col-md-4">
-    <div class="customer-sidebar position-sticky" style="top: 10px;">
-
-        {{-- Profile --}}
+<aside class="col-lg-3 col-md-4">
+    <div class="customer-sidebar">
         <div class="customer-profile">
-            <div class="profile-info">
-                <h4>{{ auth('customer')->user()->name ?? 'Customer Name' }}</h4>
-
-                <p>
-                    {{ auth('customer')->user()->email ?? 'customer@email.com' }}
-                </p>
+            <div class="profile-avatar">
+                {{ mb_strtoupper(mb_substr(auth('customer')->user()->name ?: 'C', 0, 1)) }}
             </div>
+            <h2>{{ auth('customer')->user()->name ?: 'Customer' }}</h2>
+            <p>{{ auth('customer')->user()->email ?: auth('customer')->user()->phone }}</p>
         </div>
 
-        {{-- Menu --}}
-        <div class="customer-menu">
+        <nav class="customer-menu" aria-label="Customer navigation">
             <a href="{{ route('customer.dashboard') }}" class="customer-menu-item {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-house"></i>
-                </span>
-                <span>Dashboard</span>
+                <i class="fa-solid fa-house"></i><span>Dashboard</span>
             </a>
-
-
-            <a href="{{ route('customer.orders') }}" class="customer-menu-item {{ request()->routeIs('customer.orders') ? 'active' : '' }} {{ request()->routeIs('customer.order.show') ? 'active' : '' }}">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-box"></i>
-                </span>
-                <span>Orders</span>
+            <a href="{{ route('customer.orders') }}" class="customer-menu-item {{ request()->routeIs('customer.orders*') ? 'active' : '' }}">
+                <i class="fa-solid fa-box"></i><span>Orders</span>
             </a>
-
-
-            <a href="{{ route('customer.profile') }}" class="customer-menu-item {{ request()->routeIs('customer.profile') ? 'active' : '' }}">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-user"></i>
-                </span>
-                <span>Profile</span>
+            <a href="{{ route('customer.profile') }}" class="customer-menu-item {{ request()->routeIs('customer.profile*') ? 'active' : '' }}">
+                <i class="fa-solid fa-user"></i><span>Profile</span>
             </a>
-
-
-            <a href="#" class="customer-menu-item">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-location-dot"></i>
-                </span>
-                <span>Address</span>
+            <a href="{{ route('customer.address') }}" class="customer-menu-item {{ request()->routeIs('customer.address*') ? 'active' : '' }}">
+                <i class="fa-solid fa-location-dot"></i><span>Address</span>
             </a>
-
-
-            <a href="#" class="customer-menu-item">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-heart"></i>
-                </span>
-                <span>Wishlist</span>
+            <a href="{{ route('customer.settings') }}" class="customer-menu-item {{ request()->routeIs('customer.settings*') ? 'active' : '' }}">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
             </a>
-
-
-            <a href="#" class="customer-menu-item">
-                <span class="menu-icon">
-                    <i class="fa-solid fa-gear"></i>
-                </span>
-                <span>Settings</span>
+            <a href="{{ route('customer.logout') }}" class="customer-menu-item logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
             </a>
-
-
-            <form action="{{ route('customer.logout') }}" method="get">
-                @csrf
-                <button type="submit" class="customer-menu-item logout-btn">
-                    <span class="menu-icon">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                    </span>
-                    <span>Logout</span>
-                </button>
-            </form>
-        </div>
+        </nav>
     </div>
-</div>
+</aside>
