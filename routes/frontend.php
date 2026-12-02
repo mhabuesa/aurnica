@@ -81,6 +81,7 @@ Route::controller(OrderController::class)->group(function () {
 
 // Review Route
 Route::controller(ReviewController::class)->group(function () {
+    Route::get('/reviews', 'index')->name('reviews.index');
     Route::post('/review/store', 'store')->name('review.store');
     Route::get('/product/{productId}/reviews', 'productReviews')
         ->name('product.reviews');

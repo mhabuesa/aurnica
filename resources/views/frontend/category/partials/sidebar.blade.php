@@ -161,32 +161,106 @@
 
         </div>
 
-        <div class="range-slider">
-            <h4 class="font-size-14 mb-3 font-weight-bold">Price</h4>
-            <!-- Range Slider -->
-            <input class="bg-color-red js-range-slider" type="range"
-                data-extra-classes="u-range-slider u-range-slider-indicator u-range-slider-grid" data-type="double"
-                data-grid="false" data-hide-from-to="true" data-prefix="৳" data-min="0" data-max="10000"
-                data-from="{{ request('min_price', 0) }}" data-to="{{ request('max_price', 10000) }}"
-                data-result-min="#rangeSliderExample3MinResult"
-                data-result-max="#rangeSliderExample3MaxResult">
-            <!-- End Range Slider -->
-            <div class="mt-1 text-gray-111 d-flex mb-4 d-flex align-items-center justify-content-between">
-                <div class="">
-                    <span>৳</span>
-                    <span id="rangeSliderExample3MinResult" class=""></span>
+        @unless (request()->routeIs('reviews.index'))
+            @php
+                $priceRangeMax = max(
+                    (float) ($priceMax ?? 10000),
+                    (float) request('max_price', $priceMax ?? 10000),
+                    1000,
+                );
+                $selectedMinPrice = request('min_price', 0);
+                $selectedMaxPrice = request('max_price', $priceRangeMax);
+            @endphp
+            <section class="category-price-filter" aria-labelledby="category-price-filter-title">
+                <div class="category-price-filter__heading">
+                    <span class="category-price-filter__icon" aria-hidden="true">
+                        <i class="fas fa-tag"></i>
+                    </span>
+                    <div>
+                        <h4 id="category-price-filter-title">Price range</h4>
+                        <p>Choose your budget</p>
+                    </div>
                 </div>
-                <div class="">
-                    <span>৳</span>
-                    <span id="rangeSliderExample3MaxResult" class=""></span>
-                </div>
-            </div>
-        </div>
+
+                <form method="get" action="{{ request()->url() }}" class="category-price-filter__form">
+                    @if (request()->filled('sort'))
+                        <input type="hidden" name="sort" value="{{ request('sort') }}">
+                    @endif
+                    <input type="hidden" name="min_price" value="{{ $selectedMinPrice }}">
+                    <input type="hidden" name="max_price" value="{{ $selectedMaxPrice }}">
+
+                    <input class="js-range-slider" type="text"
+                        data-type="double"
+                        data-grid="false"
+                        data-hide-from-to="true"
+                        data-prefix="৳"
+                        data-min="0"
+                        data-max="{{ $priceRangeMax }}"
+                        data-from="{{ $selectedMinPrice }}"
+                        data-to="{{ $selectedMaxPrice }}"
+                        aria-label="Select minimum and maximum product prices">
+
+                    <div class="category-price-filter__values" aria-live="polite">
+                        <div>
+                            <span>Minimum</span>
+                            <strong>৳<span data-price-min-label>{{ number_format((float) $selectedMinPrice) }}</span></strong>
+                        </div>
+                        <span class="category-price-filter__separator" aria-hidden="true">–</span>
+                        <div>
+                            <span>Maximum</span>
+                            <strong>৳<span data-price-max-label>{{ number_format((float) $selectedMaxPrice) }}</span></strong>
+                        </div>
+                    </div>
+
+                    <div class="category-price-filter__actions">
+                        <button type="submit" class="category-price-filter__apply">
+                            Apply filter
+                        </button>
+                        @if (request()->filled('min_price') || request()->filled('max_price'))
+                            <a class="category-price-filter__reset" href="{{ request()->url() }}">Reset</a>
+                        @endif
+                    </div>
+                </form>
+            </section>
+        @endunless
     </div>
     </aside>
 </div>
 
+@unless (request()->routeIs('reviews.index'))
+    @push('header_script')
+        <link rel="stylesheet" href="{{ asset('frontend/assets/vendor/ion-rangeslider/css/ion.rangeSlider.css') }}">
+    @endpush
+@endunless
+
 @push('footer_script')
+    @unless (request()->routeIs('reviews.index'))
+        <script src="{{ asset('frontend/assets/vendor/ion-rangeslider/js/ion.rangeSlider.min.js') }}"></script>
+        <script>
+            $(function() {
+                $('.category-price-filter .js-range-slider').each(function() {
+                    const slider = $(this);
+                    const form = slider.closest('form');
+                    const minInput = form.find('[name="min_price"]');
+                    const maxInput = form.find('[name="max_price"]');
+                    const minLabel = form.find('[data-price-min-label]');
+                    const maxLabel = form.find('[data-price-max-label]');
+
+                    function updatePriceRange(data) {
+                        minInput.val(data.from);
+                        maxInput.val(data.to);
+                        minLabel.text(Number(data.from).toLocaleString());
+                        maxLabel.text(Number(data.to).toLocaleString());
+                    }
+
+                    slider.ionRangeSlider({
+                        onStart: updatePriceRange,
+                        onChange: updatePriceRange
+                    });
+                });
+            });
+        </script>
+    @endunless
     <script>
         (function () {
             document.querySelectorAll('.category-sidebar').forEach(function (sidebar) {

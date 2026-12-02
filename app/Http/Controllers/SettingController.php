@@ -29,11 +29,14 @@ class SettingController extends Controller
         $request->validate([
             'name' => 'required',
             'phone' => 'required',
+            'whatsapp' => 'nullable|string|max:20|regex:/^880[0-9]{10}$/',
             'email' => 'required',
             'address' => 'required',
             'header_logo' => 'nullable|image',
             'footer_logo' => 'nullable|image',
             'favicon' => 'nullable',
+        ], [
+            'whatsapp.regex' => 'Enter WhatsApp with country code 880, e.g. 8801706944396.',
         ]);
 
         $setting = BusinessSettingModel::first();
@@ -68,6 +71,7 @@ class SettingController extends Controller
         $data = [
             'name' => $request->name,
             'phone' => $request->phone,
+            'whatsapp' => $request->whatsapp,
             'email' => $request->email,
             'powered' => $request->powered,
             'address' => $request->address,

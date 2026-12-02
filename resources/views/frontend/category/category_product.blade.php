@@ -120,7 +120,7 @@
                     <div class="tab-pane fade pt-2 show active" id="pills-one-example1" role="tabpanel"
                         aria-labelledby="pills-one-example1-tab" data-target-group="groups">
                         <div class="row infinite-product-feed" data-infinite-product-feed
-                            data-feed-url="{{ request()->url() }}" data-next-page="{{ $products->currentPage() + 1 }}"
+                            data-feed-url="{{ request()->fullUrl() }}" data-next-page="{{ $products->currentPage() + 1 }}"
                             data-has-more="{{ $products->hasMorePages() ? '1' : '0' }}">
                             <ul id="product-list" class="row list-unstyled products-group no-gutters w-100">
                                 @forelse ($products as $product)

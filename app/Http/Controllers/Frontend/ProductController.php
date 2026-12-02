@@ -14,11 +14,13 @@ use App\Models\Subcategory;
 use App\Models\Subsubcategory;
 use App\Models\TodaysDeal;
 use App\Services\CartService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -37,7 +39,7 @@ class ProductController extends Controller
                 'galleries',
                 'variations',
             )
-            ->withCount('reviews')
+            ->withReviewCount()
             ->first();
 
         // Store product in recently viewed
@@ -66,14 +68,9 @@ class ProductController extends Controller
     public function products(Request $request)
     {
         $query = Product::where('status', 'active')
-            ->withCount('reviews');
+            ->withReviewCount();
 
-        if ($request->filled('min_price') && $request->filled('max_price')) {
-            $query->whereBetween('price', [
-                $request->query('min_price'),
-                $request->query('max_price'),
-            ]);
-        }
+        $this->applyPriceFilter($query, $request);
 
         switch ($request->query('sort')) {
             case 'low':
@@ -103,10 +100,11 @@ class ProductController extends Controller
         }
 
         $banner = Banner::where('type', 'product_banner')->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
         return view('frontend.product.all_products', compact(
             'categories',
             'brands',
+            'priceMax',
             'banner',
             'products'
         ));
@@ -118,7 +116,7 @@ class ProductController extends Controller
 
             $query = Product::query()
                 ->where('status', 'active')
-                ->withCount('reviews')
+                ->withReviewCount()
                 ->with([
                     'orderDetails',
                     'category',
@@ -203,9 +201,10 @@ class ProductController extends Controller
     public function category_products(Request $request, $slug)
     {
         $category = Category::where('slug', $slug)->firstOrFail();
-        $products = Product::where('category_id', $category->id)
-            ->withCount('reviews')
-            ->paginate(20);
+        $query = Product::where('category_id', $category->id)
+            ->withReviewCount();
+        $this->applyPriceFilter($query, $request);
+        $products = $query->paginate(20);
         if ($request->ajax()) {
             return $this->productPageResponse($products);
         }
@@ -222,16 +221,24 @@ class ProductController extends Controller
                 ]);
         }]);
         $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
-        return view('frontend.category.category_product', compact('category', 'banner', 'products', 'categories', 'brands'));
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
+        return view('frontend.category.category_product', compact(
+            'category',
+            'banner',
+            'products',
+            'categories',
+            'brands',
+            'priceMax'
+        ));
     }
 
     public function subcategory_products(Request $request, $slug)
     {
         $subcategory = Subcategory::with('category')->where('slug', $slug)->firstOrFail();
-        $products = Product::where('subcategory_id', $subcategory->id)
-            ->withCount('reviews')
-            ->paginate(20);
+        $query = Product::where('subcategory_id', $subcategory->id)
+            ->withReviewCount();
+        $this->applyPriceFilter($query, $request);
+        $products = $query->paginate(20);
         if ($request->ajax()) {
             return $this->productPageResponse($products);
         }
@@ -249,16 +256,25 @@ class ProductController extends Controller
         }]);
         $category = $subcategory->category;
         $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
-        return view('frontend.subcategory.subcategory_product', compact('category', 'subcategory', 'banner', 'products', 'categories', 'brands'));
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
+        return view('frontend.subcategory.subcategory_product', compact(
+            'category',
+            'subcategory',
+            'banner',
+            'products',
+            'categories',
+            'brands',
+            'priceMax'
+        ));
     }
 
     public function subsubcategory_products(Request $request, $slug)
     {
         $subsubcategory = Subsubcategory::where('slug', $slug)->firstOrFail();
-        $products = Product::where('subsubcategory_id', $subsubcategory->id)
-            ->withCount('reviews')
-            ->paginate(20);
+        $query = Product::where('subsubcategory_id', $subsubcategory->id)
+            ->withReviewCount();
+        $this->applyPriceFilter($query, $request);
+        $products = $query->paginate(20);
         if ($request->ajax()) {
             return $this->productPageResponse($products);
         }
@@ -267,7 +283,7 @@ class ProductController extends Controller
         $subcategory = $subsubcategory->subcategory;
         $category = $subcategory->category;
         $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
         return view('frontend.subcategory.subcategory_product', compact(
             'category',
             'subcategory',
@@ -275,7 +291,8 @@ class ProductController extends Controller
             'banner',
             'products',
             'categories',
-            'brands'
+            'brands',
+            'priceMax'
         ));
     }
 
@@ -290,21 +307,23 @@ class ProductController extends Controller
     public function brand_product(Request $request, $slug)
     {
         $brand = Brand::where('slug', $slug)->firstOrFail();
-        $products = Product::where('brand_id', $brand->id)
-            ->withCount('reviews')
-            ->paginate(20);
+        $query = Product::where('brand_id', $brand->id)
+            ->withReviewCount();
+        $this->applyPriceFilter($query, $request);
+        $products = $query->paginate(20);
         if ($request->ajax()) {
             return $this->productPageResponse($products);
         }
 
         $banner = Banner::where('type', 'product_banner')->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
         return view('frontend.brand.brand_product', compact(
             'brand',
             'banner',
             'products',
             'categories',
-            'brands'
+            'brands',
+            'priceMax'
         ));
     }
 
@@ -316,14 +335,9 @@ class ProductController extends Controller
 
         $query = Product::where('status', 'active')
             ->whereIn('id', $navMenu->navProducts()->select('product_id'))
-            ->withCount('reviews');
+            ->withReviewCount();
 
-        if ($request->filled('min_price') && $request->filled('max_price')) {
-            $query->whereBetween('price', [
-                $request->query('min_price'),
-                $request->query('max_price'),
-            ]);
-        }
+        $this->applyPriceFilter($query, $request);
 
         switch ($request->query('sort')) {
             case 'low':
@@ -355,14 +369,15 @@ class ProductController extends Controller
         $banner = Banner::where('type', 'product_banner')
             ->where('status', 1)
             ->first();
-        ['categories' => $categories, 'brands' => $brands] = $this->categorySidebarData();
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
 
         return view('frontend.navmenu.navmenu_product', compact(
             'navMenu',
             'banner',
             'products',
             'categories',
-            'brands'
+            'brands',
+            'priceMax'
         ));
     }
 
@@ -491,7 +506,37 @@ class ProductController extends Controller
             ->withCount('products')
             ->get(['id', 'name']);
 
-        return compact('categories', 'brands');
+        $priceMax = max(
+            1000,
+            (int) ceil((float) Product::max('price') / 1000) * 1000
+        );
+
+        return compact('categories', 'brands', 'priceMax');
+    }
+
+    private function applyPriceFilter(Builder $query, Request $request): void
+    {
+        $prices = $request->validate([
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $minPrice = $prices['min_price'] ?? null;
+        $maxPrice = $prices['max_price'] ?? null;
+
+        if ($minPrice !== null && $maxPrice !== null && (float) $maxPrice < (float) $minPrice) {
+            throw ValidationException::withMessages([
+                'max_price' => 'The maximum price must be greater than or equal to the minimum price.',
+            ]);
+        }
+
+        if ($minPrice !== null) {
+            $query->where('price', '>=', $minPrice);
+        }
+
+        if ($maxPrice !== null) {
+            $query->where('price', '<=', $maxPrice);
+        }
     }
 
     private function productPageResponse(LengthAwarePaginator $products)

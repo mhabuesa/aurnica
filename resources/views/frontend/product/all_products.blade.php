@@ -26,7 +26,6 @@
             background: rgb(13, 49, 35) !important;
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('frontend') }}/assets/vendor/ion-rangeslider/css/ion.rangeSlider.css">
 @endpush
 @section('content')
 
@@ -60,7 +59,7 @@
                     <div class="d-flex">
                         <form method="get" action="{{ route('products') }}" id="product-sort-form">
                             <input type="hidden" name="min_price" value="{{ request('min_price', 0) }}">
-                            <input type="hidden" name="max_price" value="{{ request('max_price', 10000) }}">
+                            <input type="hidden" name="max_price" value="{{ request('max_price', $priceMax) }}">
                             <!-- Select -->
                             <select id="product-sort"
                                 class="js-select selectpicker dropdown-select max-width-200 max-width-160-sm right-dropdown-0 px-2 px-xl-0"
@@ -148,27 +147,9 @@
 @endsection
 
 @push('footer_script')
-    <!-- Range Slider js -->
-    <script src="{{ asset('frontend') }}/assets/vendor/ion-rangeslider/js/ion.rangeSlider.min.js"></script>
     <script>
         $(document).ready(function() {
             const sortForm = $('#product-sort-form');
-            $('.js-range-slider').ionRangeSlider({
-                onStart: function(data) {
-                    $('#rangeSliderExample3MinResult').text(data.from);
-                    $('#rangeSliderExample3MaxResult').text(data.to);
-                },
-                onChange: function(data) {
-                    $('#rangeSliderExample3MinResult').text(data.from);
-                    $('#rangeSliderExample3MaxResult').text(data.to);
-                },
-                onFinish: function(data) {
-                    sortForm.find('[name="min_price"]').val(data.from);
-                    sortForm.find('[name="max_price"]').val(data.to);
-                    sortForm.trigger('submit');
-                }
-            });
-
             $('#product-sort').on('change', function() {
                 sortForm.trigger('submit');
             });

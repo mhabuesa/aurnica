@@ -11,6 +11,7 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Offer;
 use App\Models\OrderDetails;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\SelectedCategory;
 use App\Models\TodaysDeal;
 use Carbon\Carbon;
@@ -27,6 +28,11 @@ class HomeController extends Controller
         });
 
         $offers = Offer::where('status', '1')->where('validity_date', '>=', Carbon::now()->format('Y-m-d'))->orderBy('priority', 'asc')->get();
+        $customerReviews = Review::where('status', 1)
+            ->with('customer:id,name')
+            ->latest('created_at')
+            ->limit(20)
+            ->get();
 
         // Group by type
         $mainBanners = $homeBanners->where('type', 'main');
@@ -42,7 +48,7 @@ class HomeController extends Controller
             ->selectRaw('product_id, SUM(qty) as total_qty')
             ->whereHas('product') // শুধু যেগুলোর Product আছে
             ->with(['product' => function ($query) {
-                $query->withCount('reviews');
+                $query->withReviewCount();
             }])
             ->groupBy('product_id')
             ->orderByDesc('total_qty')
@@ -58,7 +64,7 @@ class HomeController extends Controller
         $latestProducts = Cache::remember('latestProductsWithReviews', 86400, function () {
             return Product::where('status', 'active')
                 ->select('id', 'name', 'image', 'price', 'slug', 'category_id')
-                ->withCount('reviews')
+                ->withReviewCount()
                 ->take(21)
                 ->latest()
                 ->get();
@@ -82,7 +88,7 @@ class HomeController extends Controller
                         $q->where('status', '1');
                     },
                     'category.activeProducts' => function ($query) {
-                        $query->withCount('reviews');
+                        $query->withReviewCount();
                     }
                 ])
                 ->whereHas('category', function ($q) {
@@ -100,7 +106,7 @@ class HomeController extends Controller
         }
 
         $recentProducts = Product::whereIn('id', $recentlyViewed)
-            ->withCount('reviews')
+            ->withReviewCount()
             ->get()
             ->sortBy(function ($product) use ($recentlyViewed) {
                 return array_search($product->id, $recentlyViewed);
@@ -127,6 +133,7 @@ class HomeController extends Controller
             'categories',
             'selectedCategories',
             'recentProducts',
+            'customerReviews',
             'brands',
             'offers'
         ));

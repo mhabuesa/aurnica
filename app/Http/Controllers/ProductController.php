@@ -161,7 +161,7 @@ class ProductController extends Controller
             $slug = $slug . '-' . ($count + 1);
         }
 
-        $product = Product::create([
+        $product = Product::create(array_merge([
             'name' => $request->name,
             'shortDescription' => $request->shortDescription,
             'description' => $request->description,
@@ -176,7 +176,7 @@ class ProductController extends Controller
             'discount' => $request->discount,
             'video_url' => $request->video,
             'slug' => $slug,
-        ]);
+        ], $this->validatedProductDetails($request)));
 
         //product Variation
         if ($request->attribute) {
@@ -306,7 +306,7 @@ class ProductController extends Controller
             }
         }
 
-        $data->update([
+        $data->update(array_merge([
             'name' => $request->name,
             'shortDescription' => $request->shortDescription,
             'description' => $request->description,
@@ -320,7 +320,7 @@ class ProductController extends Controller
             'discount_type' => $request->discount_type,
             'discount' => $request->discount,
             'video_url' => $request->video,
-        ]);
+        ], $this->validatedProductDetails($request)));
 
 
         //product Variation
@@ -392,6 +392,29 @@ class ProductController extends Controller
         ProcessProductImages::dispatch($data->id, $mainImagePath, $galleryPaths, $metaImagePath);
 
         return redirect()->route('admin.product.index')->with('success', 'Product Updated successfully.');
+    }
+
+    private function validatedProductDetails(Request $request): array
+    {
+        $details = $request->validate([
+            'origin' => ['nullable', 'string', 'max:255'],
+            'weight' => ['nullable', 'string', 'max:255'],
+            'skin_type' => ['nullable', 'string', 'max:255'],
+            'key_ingredients' => ['nullable', 'string', 'max:10000'],
+            'benefits' => ['nullable', 'string', 'max:10000'],
+            'faq' => ['nullable', 'string'],
+            'how_to_use' => ['nullable', 'string'],
+        ]);
+
+        foreach (['key_ingredients', 'benefits'] as $field) {
+            $lines = preg_split('/\r\n|\r|\n/', $details[$field] ?? '');
+            $details[$field] = array_values(array_filter(
+                array_map('trim', $lines),
+                static fn (string $line): bool => $line !== ''
+            ));
+        }
+
+        return $details;
     }
 
     /**

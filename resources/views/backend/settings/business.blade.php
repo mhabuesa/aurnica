@@ -28,21 +28,36 @@
                         </div>
                         <div class="block-content block-content-full overflow-x-auto">
                             <div class="row">
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <div class="mb-3">
                                         <label class="form-label" for="name">Company Name</label>
                                         <input type="text" class="form-control" id="name" name="name"
                                             placeholder="Enter Company Name.." value="{{ $data?->name }}" required>
                                     </div>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <div class="mb-3">
                                         <label class="form-label" for="phone">Phone</label>
                                         <input type="text" class="form-control" id="phone" name="phone"
                                             placeholder="Enter Phone.." value="{{ $data?->phone }}" required>
                                     </div>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="whatsapp">WhatsApp Number</label>
+                                        <input type="tel" class="form-control" id="whatsapp" name="whatsapp"
+                                            inputmode="numeric" autocomplete="tel"
+                                            placeholder="8801706944396"
+                                            value="{{ old('whatsapp', $data?->whatsapp) }}">
+                                        <small class="form-text text-muted">
+                                            Include country code 880 (e.g. 8801706944396), without +.
+                                        </small>
+                                        @error('whatsapp')
+                                            <strong class="text-danger">{{ $message }}</strong>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-lg-3">
                                     <div class="mb-3">
                                         <label class="form-label" for="email">Email</label>
                                         <input type="text" class="form-control" id="email" name="email"

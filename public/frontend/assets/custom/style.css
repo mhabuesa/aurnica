@@ -66,6 +66,140 @@
     padding: 4px 8px;
 }
 
+.category-price-filter {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #fff 0%, #fff8f9 100%);
+    padding: 16px;
+}
+
+.category-price-filter__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.category-price-filter__icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #fff0f2;
+    color: #dd3445;
+}
+
+.category-price-filter__heading h4 {
+    margin: 0;
+    color: #252525;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.category-price-filter__heading p {
+    margin: 2px 0 0;
+    color: #858585;
+    font-size: 12px;
+}
+
+.category-price-filter__form .irs {
+    margin: 2px 5px 0;
+}
+
+.category-price-filter__form .irs-line {
+    height: 5px;
+    background: #e6e8ed;
+}
+
+.category-price-filter__form .irs-bar {
+    height: 5px;
+    background: #dd3445;
+}
+
+.category-price-filter__form .irs-slider {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #dd3445;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .18);
+}
+
+.category-price-filter__values {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 12px 0 14px;
+}
+
+.category-price-filter__values > div {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    border: 1px solid #eee;
+    border-radius: 7px;
+    background: #fff;
+    padding: 7px 9px;
+}
+
+.category-price-filter__values > div > span {
+    color: #858585;
+    font-size: 11px;
+}
+
+.category-price-filter__values strong {
+    color: #292929;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.category-price-filter__values strong > span {
+    color: inherit;
+    font-size: inherit;
+}
+
+.category-price-filter__separator {
+    color: #aaa;
+    font-size: 18px !important;
+}
+
+.category-price-filter__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-price-filter__apply {
+    min-height: 38px;
+    flex: 1;
+    border: 0;
+    border-radius: 6px;
+    background: #dd3445;
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color .2s ease;
+}
+
+.category-price-filter__apply:hover,
+.category-price-filter__apply:focus {
+    background: #bf2637;
+    color: #fff;
+}
+
+.category-price-filter__reset {
+    color: #777;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
 @media (max-width: 1199.98px) {
     body.category-sidebar-open {
         overflow: hidden;

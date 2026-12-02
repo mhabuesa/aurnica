@@ -180,6 +180,9 @@
 
 
     <!-- Floating Social Chat Widget -->
+    @php
+        $whatsappNumber = preg_replace('/\D+/', '', (string) setting()->whatsapp);
+    @endphp
     <div class="floating-chat-widget">
         <!-- Sub Icons (Messenger & WhatsApp) -->
         <div class="chat-options">
@@ -187,9 +190,12 @@
                 title="Messenger">
                 <i class="fa-brands fa-facebook-messenger fa-lg"></i>
             </a>
-            <a href="https://wa.me/+8801706944396" target="_blank" class="chat-option-btn whatsapp" title="WhatsApp">
-                <i class="fa-brands fa-whatsapp fa-lg"></i>
-            </a>
+            @if ($whatsappNumber !== '')
+                <a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer"
+                    class="chat-option-btn whatsapp" title="WhatsApp">
+                    <i class="fa-brands fa-whatsapp fa-lg"></i>
+                </a>
+            @endif
         </div>
 
         <!-- Main Toggle Button -->

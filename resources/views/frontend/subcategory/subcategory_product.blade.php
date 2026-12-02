@@ -92,7 +92,7 @@
                     <!-- Shop Body -->
                     <!-- Tab Content -->
                     <div class="infinite-product-feed" data-infinite-product-feed
-                        data-feed-url="{{ request()->url() }}"
+                        data-feed-url="{{ request()->fullUrl() }}"
                         data-next-page="{{ $products->currentPage() + 1 }}"
                         data-has-more="{{ $products->hasMorePages() ? '1' : '0' }}">
                         <ul class="row list-unstyled products-group no-gutters">

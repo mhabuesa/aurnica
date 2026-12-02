@@ -453,11 +453,12 @@
 
         /* ছবির সাইজ যেটাই হোক, কন্টেইনারে একদম ফিক্সড সাইজে ফিট হবে */
         .concern-section .concern-img-box {
-            width: 250px;
+            width: 100%;
             height: 173px;
             overflow: hidden;
             background-color: #f8f9fa;
             position: relative;
+            border-radius: 4px 4px 0 0;
         }
 
         .concern-section .concern-img-box img {
@@ -493,16 +494,331 @@
         }
 
         @media (max-width: 767.98px) {
+            .concern-section {
+                margin-top: 48px;
+                margin-bottom: 24px !important;
+            }
+
+            .concern-section .section-title {
+                font-size: 18px;
+            }
+
+            .concern-section > .d-flex {
+                margin-bottom: 16px !important;
+            }
+
             .concern-section .concern-img-box {
-                height: 145px;
+                height: 130px;
             }
 
             .concern-section .concern-arrow {
-                top: 72.5px;
+                top: 65px;
             }
         }
     </style>
 @endpush
+
+@push('header_script')
+    <style>
+        .customer-reviews-section {
+            padding: 18px 0 42px;
+        }
+
+        .customer-reviews-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .customer-reviews-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: #242424;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        .customer-reviews-title::before {
+            width: 6px;
+            height: 30px;
+            border-radius: 6px;
+            background: #f04f68;
+            content: "";
+        }
+
+        .customer-reviews-view-all {
+            flex: 0 0 auto;
+            border: 1px solid #ffd1d8;
+            border-radius: 28px;
+            padding: 10px 22px;
+            color: #f0445c;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .customer-reviews-view-all:hover {
+            background: #f0445c;
+            color: #fff;
+        }
+
+        .customer-reviews-carousel {
+            overflow: visible;
+        }
+
+        .customer-reviews-carousel .slick-list {
+            margin: 0 -8px;
+        }
+
+        .customer-reviews-carousel .slick-track {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .customer-reviews-carousel .slick-slide {
+            height: auto;
+        }
+
+        .customer-reviews-carousel .slick-slide > div {
+            height: 100%;
+            padding: 4px 8px;
+        }
+
+        .customer-review-card {
+            display: flex;
+            width: 88%;
+            margin-right: auto;
+            margin-left: auto;
+            min-height: 324px;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #e3e3e3;
+            border-radius: 11px;
+            background: #fff;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+        }
+
+        .customer-review-topline {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .customer-review-customer {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .customer-review-avatar {
+            display: inline-flex;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #aaa;
+            border-radius: 50%;
+            color: #888;
+            font-size: 20px;
+        }
+
+        .customer-review-name {
+            overflow: hidden;
+            color: #333;
+            font-size: 14px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .customer-review-stars {
+            color: #ffad00;
+            font-size: 14px;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .customer-review-date {
+            flex: 0 0 auto;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .customer-review-badges {
+            display: flex;
+            min-height: 22px;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 7px;
+        }
+
+        .customer-review-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #23bb62;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .customer-review-verified svg {
+            width: 17px;
+            height: 17px;
+            fill: currentColor;
+        }
+
+        .customer-review-source {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 12px;
+            background: #f1f1f1;
+            padding: 2px 8px;
+            color: #666;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .customer-review-source .fa-facebook-f,
+        .customer-review-source .fa-facebook {
+            color: #1877f2;
+        }
+
+        .customer-review-source .fa-linkedin-in,
+        .customer-review-source .fa-linkedin {
+            color: #0a66c2;
+        }
+
+        .customer-review-source .fa-tiktok {
+            color: #111;
+        }
+
+        .customer-review-proof {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            height: 68px;
+            align-self: flex-start;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .customer-review-copy {
+            margin: 0;
+            overflow: hidden;
+            background: #fffedc;
+            padding: 9px 11px;
+            color: #4a4a4a;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-line;
+        }
+
+        .customer-review-copy.is-clamped {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 4;
+        }
+
+        .customer-review-card.is-expanded .customer-review-copy {
+            display: block;
+            -webkit-line-clamp: unset;
+        }
+
+        .customer-review-more {
+            align-self: flex-start;
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: #ed344f;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .customer-review-arrow {
+            position: absolute;
+            z-index: 3;
+            top: 50%;
+            display: flex;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(-50%);
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .14);
+            color: #bbb;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .customer-reviews-carousel .js-prev {
+            left: 4px;
+        }
+
+        .customer-reviews-carousel .js-next {
+            right: 4px;
+        }
+
+        @media (max-width: 767.98px) {
+            .customer-reviews-section {
+                padding: 20px 0 30px;
+            }
+
+            .customer-reviews-heading {
+                margin-bottom: 12px;
+            }
+
+            .customer-reviews-title {
+                gap: 9px;
+                font-size: 21px;
+            }
+
+            .customer-reviews-title::before {
+                width: 4px;
+                height: 21px;
+            }
+
+            .customer-reviews-view-all {
+                border: 0;
+                border-radius: 24px;
+                background: #ef3150;
+                padding: 9px 14px;
+                color: #fff;
+                font-size: 13px;
+                box-shadow: 0 3px 9px rgba(239, 49, 80, .2);
+            }
+
+            .customer-reviews-carousel .slick-list {
+                margin: 0 -4px;
+            }
+
+            .customer-reviews-carousel .slick-slide > div {
+                padding: 4px;
+            }
+
+            .customer-review-card {
+                min-height: 324px;
+                padding: 12px;
+            }
+
+            .customer-review-arrow {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+        }
+    </style>
+@endpush
+
 @section('content')
     <!-- Banner Section -->
     @if (isset($mainBanners) && $mainBanners->count() > 0)
@@ -810,7 +1126,7 @@
 
                     @foreach ($shopByConcern->subcategories as $subcategory)
                         <div class="js-slide px-2">
-                            <a href="#" class="d-block text-decoration-none m-auto group">
+                            <a href="{{ route('subcategory', $subcategory->slug) }}" class="d-block text-decoration-none m-auto group concern-card">
                                 <!-- Fixed Size Image Box -->
                                 <div class="concern-img-box">
                                     <img src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
@@ -1186,6 +1502,109 @@
         @endif
     </div>
     <!-- End Bottom banner -->
+    @if ($customerReviews->isNotEmpty())
+        <section class="customer-reviews-section" aria-labelledby="customer-reviews-title">
+            <div class="container-fluid px-3 px-lg-5">
+                <div class="customer-reviews-heading">
+                    <h2 class="customer-reviews-title" id="customer-reviews-title">Customer Reviews</h2>
+                    <a class="customer-reviews-view-all" href="{{ route('reviews.index') }}">
+                        View All <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                <div id="customer-review-carousel" class="js-slick-carousel u-slick customer-reviews-carousel"
+                    data-slides-show="5" data-slides-scroll="1" data-arrows="true" data-dots="false"
+                    data-autoplay="true" data-autoplay-speed="5000" data-pause-hover="true" data-infinite="true"
+                    data-center-mode="false" data-arrows-classes="customer-review-arrow"
+                    data-arrow-left-classes="fa fa-angle-left" data-arrow-right-classes="fa fa-angle-right"
+                    data-responsive='[{
+                        "breakpoint": 1400,
+                        "settings": { "slidesToShow": 4 }
+                    }, {
+                        "breakpoint": 1100,
+                        "settings": { "slidesToShow": 3 }
+                    }, {
+                        "breakpoint": 768,
+                        "settings": { "slidesToShow": 2 }
+                    }, {
+                        "breakpoint": 554,
+                        "settings": {
+                            "slidesToShow": 1,
+                            "centerMode": true,
+                            "centerPadding": "34px"
+                        }
+                    }]'>
+                    @foreach ($customerReviews as $review)
+                        @php
+                            $customerName = $review->customer_name ?: ($review->customer?->name ?? 'Customer');
+                            $source = strtolower(trim($review->source ?: 'website'));
+                            $sourceDetails = [
+                                'facebook' => ['Facebook', 'fa-brands fa-facebook-f'],
+                                'linkedin' => ['LinkedIn', 'fa-brands fa-linkedin-in'],
+                                'tiktok' => ['TikTok', 'fa-brands fa-tiktok'],
+                                'twitter' => ['Twitter', 'fa-brands fa-twitter'],
+                                'website' => ['Website', 'fa-solid fa-globe'],
+                            ];
+                            [$sourceLabel, $sourceIcon] = $sourceDetails[$source] ?? [ucfirst($source), 'fa-solid fa-globe'];
+                            $hasLongReview = \Illuminate\Support\Str::length($review->review) > 160;
+                        @endphp
+                        <div class="js-slide">
+                            <article class="customer-review-card">
+                                <div class="customer-review-topline">
+                                    <div class="customer-review-customer">
+                                        <span class="customer-review-avatar" aria-hidden="true">
+                                            <i class="fa-solid fa-user"></i>
+                                        </span>
+                                        <div class="min-width-0">
+                                            <div class="customer-review-name" title="{{ $customerName }}">
+                                                {{ $customerName }}
+                                            </div>
+                                            <div class="customer-review-stars"
+                                                aria-label="{{ $review->rating }} out of 5 stars">
+                                                @for ($star = 1; $star <= 5; $star++)
+                                                    <i class="fa-solid fa-star {{ $star <= $review->rating ? '' : 'text-muted' }}"></i>
+                                                @endfor
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <time class="customer-review-date" datetime="{{ $review->created_at?->toDateString() }}">
+                                        {{ $review->created_at?->format('M d, Y') }}
+                                    </time>
+                                </div>
+
+                                <div class="customer-review-badges">
+                                    <span class="customer-review-verified">
+                                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                                            <path d="M10 1.5 3 4v5.1c0 4.2 2.9 7.9 7 9.4 4.1-1.5 7-5.2 7-9.4V4l-7-2.5Zm0 2.1 4.8 1.7v3.8c0 3.2-2 6.1-4.8 7.4-2.8-1.3-4.8-4.2-4.8-7.4V5.3L10 3.6Zm-1 7.8-2-2-1.2 1.2L9 13.8l5.2-5.2L13 7.4 9 11.4Z" />
+                                        </svg>
+                                        Verified
+                                    </span>
+                                    <span class="customer-review-source">
+                                        <i class="{{ $sourceIcon }}" aria-hidden="true"></i>
+                                        {{ $sourceLabel }}
+                                    </span>
+                                </div>
+
+                                @if ($review->image)
+                                    <img class="customer-review-proof" src="{{ asset($review->image) }}"
+                                        alt="Review proof image" loading="lazy">
+                                @endif
+
+                                <p class="customer-review-copy {{ $hasLongReview ? 'is-clamped' : '' }}">
+                                    {{ $review->review }}
+                                </p>
+                                @if ($hasLongReview)
+                                    <button class="customer-review-more" type="button" aria-expanded="false">
+                                        See more
+                                    </button>
+                                @endif
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection
 
 @push('footer_script')
@@ -1250,6 +1669,19 @@
                     toast.remove();
                 }, 3000);
             }
+        });
+    </script>
+    <script>
+        document.addEventListener('click', function(event) {
+            const toggle = event.target.closest('.customer-review-more');
+            if (!toggle) {
+                return;
+            }
+
+            const card = toggle.closest('.customer-review-card');
+            const expanded = card.classList.toggle('is-expanded');
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.textContent = expanded ? 'See less' : 'See more';
         });
     </script>
 @endpush

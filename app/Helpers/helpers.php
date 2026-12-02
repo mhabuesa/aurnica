@@ -48,7 +48,7 @@ if (!function_exists('previousPrice')) {
             if ($discount >= 100) {
                 return (int) round($currentPrice);
             }
-            $prevPrice = $currentPrice / (1 - ($discount / 100));
+            $prevPrice = $currentPrice * (1 + ($discount / 100));
         } else {
             return (int) round($currentPrice);
         }
@@ -86,6 +86,7 @@ if (!function_exists('setting')) {
                 'name' => 'DevHunter ',
                 'email' => 'mhabuesa@mail.com',
                 'phone' => '01706944396',
+                'whatsapp' => null,
                 'address' => 'Dhaka-1217',
                 'powered' => 'Dev Hunter',
                 'header_logo' => null,
@@ -104,6 +105,7 @@ if (!function_exists('setting')) {
                     'name' => $dbSetting->name ?? 'App Name',
                     'email' => $dbSetting->email ?? 'mhabuesa@mail.com',
                     'phone' => $dbSetting->phone ?? '01706944396',
+                    'whatsapp' => $dbSetting->whatsapp ?? null,
                     'address' => $dbSetting->address ?? 'Dhaka-1217',
                     'powered' => $dbSetting->powered ?? 'Dev Hunter',
                     'header_logo' => $dbSetting->header_logo ?? null,

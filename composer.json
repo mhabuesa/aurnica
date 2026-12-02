@@ -15,6 +15,7 @@
         "mike42/escpos-php": "^2.2",
         "milon/barcode": "^13.1",
         "raziul/sslcommerz-laravel": "^1.2",
+        "spatie/laravel-permission": "6.25",
         "steadfast-courier/steadfast-courier-laravel-package": "^1.1",
         "symfony/dom-crawler": "^7.4"
     },

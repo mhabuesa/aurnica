@@ -57,13 +57,15 @@ class ProfileController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, User $profile): RedirectResponse
     {
+        abort_unless($profile->is($request->user()), 403);
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $user = $profile;
 
         Auth::logout();
 
@@ -80,6 +82,8 @@ class ProfileController extends Controller
      */
     public function update(Request $request, User $profile)
     {
+        abort_unless($profile->is($request->user()), 403);
+
         $user = $profile;
 
         // Validate the request
@@ -112,6 +116,8 @@ class ProfileController extends Controller
 
     public function profile_password(Request $request, User $profile)
     {
+        abort_unless($profile->is($request->user()), 403);
+
         // Validate the request
         $request->validate([
             'current_password' => 'required',

@@ -60,6 +60,15 @@
             border-radius: 10px;
             padding: 18px;
         }
+
+        .review-row {
+            cursor: pointer;
+        }
+
+        .review-row:focus {
+            outline: 2px solid #1d4ed8;
+            outline-offset: -2px;
+        }
     </style>
 @endpush
 
@@ -95,6 +104,16 @@
                     <div class="block-content py-0">
                         <div class="table-responsive">
                             <table class="js-table-checkable table table-hover table-vcenter fs-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Product</th>
+                                        <th>Source</th>
+                                        <th>Rating</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
                                 <tbody id="reviewsTableBody">
                                     @include('backend.review.partials.rows', ['reviews' => $reviews])
                                 </tbody>
@@ -169,6 +188,16 @@
                                     <div class="fw-bold fs-6 text-dark mt-1" id="modalCustomerName">-</div>
                                 </div>
                                 <div class="col-md-6">
+                                    <div class="text-muted fs-xs text-uppercase fw-semibold">Source</div>
+                                    <div class="fw-semibold text-secondary mt-1" id="modalReviewSource">-</div>
+                                </div>
+                                <div class="col-md-6 d-none" id="modalReviewImageWrapper">
+                                    <div class="text-muted fs-xs text-uppercase fw-semibold">Review Image / Proof</div>
+                                    <img id="modalReviewImage" src="" alt="Review proof"
+                                        class="img-fluid rounded border mt-2"
+                                        style="max-height: 420px; object-fit: contain;">
+                                </div>
+                                <div class="col-md-6">
                                     <div class="text-muted fs-xs text-uppercase fw-semibold">Date</div>
                                     <div class="fw-semibold text-secondary mt-1" id="modalReviewDate">-</div>
                                 </div>
@@ -187,14 +216,18 @@
 
                         <div class="d-flex justify-content-between align-items-center bg-body-light">
                             <div class="block-content block-content-full py-3 text-start d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-success" id="modalApproveBtn" data-id="">
-                                    <i class="fa fa-check me-1"></i> Approve
-                                </button>
 
-                                <button type="button" class="btn btn-sm btn-alt-secondary" id="modalDeleteBtn"
-                                    data-id="">
-                                    <i class="fa fa-fw fa-trash text-danger me-1"></i> Delete
-                                </button>
+                                @if ($status == '0')
+                                    <button type="button" class="btn btn-sm btn-success" id="modalApproveBtn"
+                                        data-id="">
+                                        <i class="fa fa-check me-1"></i> Approve
+                                    </button>
+                                @endif
+
+                                    <button type="button" class="btn btn-sm btn-alt-secondary" id="modalDeleteBtn"
+                                        data-id="">
+                                        <i class="fa fa-fw fa-trash text-danger me-1"></i> Delete
+                                    </button>
                             </div>
 
                             <div class="block-content block-content-full py-3 text-end">
@@ -240,7 +273,7 @@
             currentPage = page;
 
             $('#reviewsTableBody').html(
-                '<tr><td colspan="5" class="text-center py-4 text-muted">Loading reviews...</td></tr>'
+                '<tr><td colspan="6" class="text-center py-4 text-muted">Loading reviews...</td></tr>'
             );
 
             const requestData = {
@@ -268,7 +301,7 @@
                 error: function(xhr) {
                     console.error('Fetch Reviews Error:', xhr.status, xhr.responseText);
                     $('#reviewsTableBody').html(
-                        '<tr><td colspan="5" class="text-center py-4 text-danger">Failed to load reviews.</td></tr>'
+                        '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load reviews.</td></tr>'
                     );
                 }
             });
@@ -333,12 +366,12 @@
             fetchReviews(page, search);
         });
 
-        // Populate Details Modal when clicking short review
-        $(document).on('click', '.open-review-modal', function() {
-            const $el = $(this);
+        function showReviewDetails($el) {
             const id = $el.data('id');
             const product = $el.data('product') || 'N/A';
             const customer = $el.data('customer') || 'N/A';
+            const reviewImage = $el.data('review-image') || '';
+            const source = $el.data('source') || 'N/A';
             const date = $el.data('date') || 'N/A';
             const review = $el.data('review') || '';
             const rating = parseInt($el.data('rating'), 10) || 0;
@@ -348,8 +381,11 @@
 
             $('#modalProductName').text(product);
             $('#modalCustomerName').text(customer);
+            $('#modalReviewSource').text(source);
             $('#modalReviewDate').text(date);
             $('#modalReviewText').text(review);
+            $('#modalReviewImage').attr('src', reviewImage);
+            $('#modalReviewImageWrapper').toggleClass('d-none', !reviewImage);
 
             let starsHtml = '<span class="text-warning fs-6">';
             for (let i = 1; i <= 5; i++) {
@@ -359,6 +395,24 @@
             }
             starsHtml += `</span> <span class="fw-semibold text-muted ms-1">(${rating}/5)</span>`;
             $('#modalReviewRating').html(starsHtml);
+
+            $('#one-inbox-message').modal('show');
+        }
+
+        $(document).on('click', '.review-row', function(event) {
+            if ($(event.target).closest('.approve-review-btn').length) {
+                return;
+            }
+
+            showReviewDetails($(this));
+        });
+
+        $(document).on('keydown', '.review-row', function(event) {
+            if ((event.key === 'Enter' || event.key === ' ') &&
+                !$(event.target).closest('button').length) {
+                event.preventDefault();
+                showReviewDetails($(this));
+            }
         });
 
         // Approve Review from Table button

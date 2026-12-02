@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,6 +13,11 @@ class Product extends Model
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $guarded = ["id"];
+
+    protected $casts = [
+        'key_ingredients' => 'array',
+        'benefits' => 'array',
+    ];
 
 
     public function category()
@@ -48,8 +54,23 @@ class Product extends Model
         return $this->hasMany(OrderDetails::class, 'product_id');
     }
 
-    public function reviews()
+    public function scopeWithReviewCount(Builder $query): Builder
     {
-        return $this->hasMany(Review::class, 'product_id')->where('status', '1');
+        $driver = $query->getQuery()->getConnection()->getDriverName();
+
+        $containsProductId = match ($driver) {
+            'mysql' => 'JSON_CONTAINS(reviews.product_id, CAST(products.id AS CHAR))',
+            'pgsql' => 'reviews.product_id::jsonb @> jsonb_build_array(products.id)',
+            'sqlite' => 'EXISTS (SELECT 1 FROM json_each(reviews.product_id) WHERE json_each.value = products.id)',
+            'sqlsrv' => 'EXISTS (SELECT 1 FROM OPENJSON(reviews.product_id) WHERE [value] = products.id)',
+            default => throw new \LogicException("Review product counts are not supported for the [{$driver}] database driver."),
+        };
+
+        $reviewCount = Review::query()
+            ->selectRaw('COUNT(*)')
+            ->where('reviews.status', 1)
+            ->whereRaw($containsProductId);
+
+        return $query->addSelect(['reviews_count' => $reviewCount]);
     }
 }

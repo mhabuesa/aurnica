@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+            $table->json('product_id')->nullable();
             $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
             $table->string('customer_name')->nullable();
-            $table->string('customer_image')->nullable();
+            $table->string('image')->nullable();
             $table->string('source')->default('website');
             $table->tinyInteger('rating')->unsigned();
             $table->longText('review');

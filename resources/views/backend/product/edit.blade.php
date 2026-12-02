@@ -61,6 +61,8 @@
                     </div>
                 </div>
 
+                @include('backend.product.partials.product-details-fields')
+
                 <div class="col-lg-12 m-auto mt-2">
                     <div class="block block-rounded">
                         <div class="block-header block-header-default">

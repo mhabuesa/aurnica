@@ -81,6 +81,343 @@
         .review-stars small {
             cursor: pointer;
         }
+
+        .product-details-card {
+            overflow: hidden;
+            border: 1px solid #e3e7ec;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .product-details-card__title {
+            margin: 0;
+            border-bottom: 1px solid #e3e7ec;
+            background: #f7f8fa;
+            padding: 12px 16px;
+            color: #394150;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .product-details-card table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .product-details-card th,
+        .product-details-card td {
+            border-bottom: 1px solid #edf0f3;
+            padding: 9px 14px;
+            text-align: left;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .product-details-card th {
+            width: 38%;
+            color: #4a5565;
+            font-weight: 700;
+        }
+
+        .product-details-card tr:last-child th,
+        .product-details-card tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .product-details-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .product-details-list li + li {
+            margin-top: 4px;
+        }
+
+        .product-details-list--ingredients i {
+            margin-right: 7px;
+            color: #111;
+        }
+
+        .product-details-list--benefits i {
+            margin-right: 7px;
+            color: #37b879;
+        }
+
+        .product-main-section {
+            margin-bottom: 32px;
+        }
+
+        .product-meta-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 16px;
+            margin-bottom: 14px;
+        }
+
+        .product-stock-availability {
+            white-space: nowrap;
+        }
+
+        .product-purchase-card {
+            margin: 18px 0 24px;
+            border: 1px solid #e1e5ea;
+            border-radius: 12px;
+            background: #fff;
+            padding: 18px 20px;
+        }
+
+        .product-purchase-card__price {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin: 0 0 16px;
+            color: #dc3545;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        #product_original_price {
+            color: #777e86;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .product-purchase-card__savings {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            background: #e8efe7;
+            padding: 5px 10px;
+            color: #68765f;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .product-purchase-card__price [hidden] {
+            display: none !important;
+        }
+
+        .product-purchase-card__controls {
+            display: grid;
+            grid-template-columns: minmax(130px, .75fr) minmax(0, 1.25fr);
+            align-items: start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .product-purchase-card__quantity {
+            max-width: 180px;
+        }
+
+        .product-variation-group {
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .product-variation-group legend {
+            color: #343a40;
+        }
+
+        .product-variation-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .product-variation-option {
+            display: inline-flex;
+            min-height: 36px;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+            border: 1px solid #dfe3e8;
+            border-radius: 7px;
+            background: #fff;
+            padding: 6px 10px;
+            color: #414956;
+            cursor: pointer;
+            font-size: 13px;
+            transition: border-color .2s ease, background-color .2s ease;
+        }
+
+        .product-variation-option.is-selected {
+            border-color: #dd3445;
+            background: #fff6f7;
+            color: #c92f40;
+        }
+
+        .product-variation-option input {
+            accent-color: #dd3445;
+        }
+
+        .product-purchase-card__actions {
+            display: grid;
+            grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .product-purchase-card__actions.product-purchase-card__actions--without-whatsapp {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .product-purchase-card__actions [hidden] {
+            display: none !important;
+        }
+
+        .product-purchase-card__whatsapp,
+        .product-purchase-card__add,
+        .product-purchase-card__buy,
+        .product-purchase-card__out-of-stock {
+            display: inline-flex;
+            min-width: 0;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .product-purchase-card__whatsapp {
+            gap: 6px;
+            background: #198754;
+            padding: 8px 11px;
+            color: #fff;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .product-purchase-card__whatsapp:hover,
+        .product-purchase-card__whatsapp:focus {
+            background: #157347;
+            color: #fff;
+        }
+
+        .product-purchase-card__add,
+        .product-purchase-card__buy,
+        .product-purchase-card__out-of-stock {
+            height: 44px;
+            margin: 0 !important;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .product-purchase-card__add i {
+            margin-right: 5px !important;
+            font-size: 16px !important;
+        }
+
+        .product-purchase-card__out-of-stock {
+            grid-column: span 2;
+        }
+
+        .product-purchase-card__add:disabled,
+        .product-purchase-card__buy:disabled {
+            cursor: not-allowed;
+            opacity: .6;
+        }
+
+        .product-info-tabs {
+            justify-content: center;
+            gap: 24px;
+            border-bottom: 1px solid #e3e7ec;
+            margin: 0 0 22px;
+        }
+
+        .product-info-section {
+            border-top: 1px solid #bfc3c8;
+            padding-top: 18px;
+        }
+
+        .product-info-tabs .nav-link {
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            padding: 10px 4px;
+            color: #777;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .product-info-tabs .nav-link.active {
+            border-bottom-color: #dd3445;
+            background: transparent;
+            color: #dd3445;
+        }
+
+        .product-info-copy {
+            color: #343a40;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        .product-faq-question {
+            margin: 0 0 2px;
+            color: #151515;
+            font-weight: 700;
+            line-height: 1.55;
+        }
+
+        .product-faq-answer {
+            margin: 0 0 14px;
+            color: #343a40;
+            line-height: 1.55;
+        }
+
+        .product-info-ingredients {
+            margin: 0;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 575.98px) {
+            .product-purchase-card {
+                padding: 15px;
+            }
+
+            .product-purchase-card__controls {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .product-info-tabs {
+                gap: 12px;
+            }
+
+            .product-info-tabs .nav-link {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .product-purchase-card__actions {
+                grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+                gap: 5px;
+            }
+
+            .product-purchase-card__actions.product-purchase-card__actions--without-whatsapp {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .product-purchase-card__whatsapp {
+                gap: 4px;
+                padding: 7px;
+                font-size: 12px;
+            }
+
+            .product-purchase-card__add,
+            .product-purchase-card__buy,
+            .product-purchase-card__out-of-stock {
+                padding: 7px 4px;
+                font-size: 12px;
+            }
+        }
     </style>
 @endpush
 @section('content')
@@ -111,9 +448,15 @@
     <!-- End breadcrumb -->
     <div class="container">
         <!-- Single Product Body -->
-        <div class="mb-14">
+        <div class="product-main-section">
+            @php
+                $initialVariation = $product->variations->first();
+                $initialStock = (int) ($initialVariation
+                    ? $initialVariation->stock
+                    : productStock($product->id));
+            @endphp
             <div class="row">
-                <div class="col-md-6 col-lg-4 col-xl-5 mb-4 mb-md-0">
+                <div class="col-md-6 col-lg-6 col-xl-6 mb-4 mb-md-0">
                     <div id="sliderSyncingNav" class="js-slick-carousel u-slick mb-2" data-infinite="true"
                         data-arrows-classes="d-none d-lg-inline-block u-slick__arrow-classic u-slick__arrow-centered--y rounded-circle"
                         data-arrow-left-classes="fas fa-arrow-left u-slick__arrow-classic-inner u-slick__arrow-classic-inner--left ml-lg-2 ml-xl-4"
@@ -136,7 +479,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="col-md-6 col-lg-4 col-xl-4 mb-md-6 mb-lg-0">
+                <div class="col-md-6 col-lg-6 col-xl-6 mb-md-6 mb-lg-0">
                     <div class="mb-2">
                         <h2 class="font-size-25 text-lh-1dot2">{{ $product->name }}</h2>
                         <div class="mb-2">
@@ -152,7 +495,7 @@
                         </div>
 
                         <div class="mb-2">
-                            <ul class="font-size-14 ml-1 text-gray-110 list-unstyled">
+                            <ul class="font-size-14 ml-1 text-gray-110 list-unstyled product-meta-list">
                                 <li><strong class="text-dark fw-5">Category :</strong> <a
                                         href="{{ route('category', $product->category->slug) }}"
                                         class="text-primary">{{ $product->category->name }}</a></li>
@@ -162,11 +505,23 @@
                                 <li><strong class="text-dark fw-5">SKU :</strong> {{ $product->sku }}</li>
                                 <li><strong class="text-dark fw-5">Sold :</strong>
                                     {{ shortNumber($product->orderDetails->sum('qty')) }}</li>
+                                <li class="product-stock-availability">
+                                    <strong class="{{ $initialStock > 0 ? 'text-dark' : 'text-danger' }} fw-5"> {{ $initialStock > 0 ? 'In Stock:' : 'Out of Stock' }}</strong>
+                                    <span id="stock_value"
+                                        class="{{ $initialStock > 0 ? 'text-green' : 'text-danger' }} font-weight-bold">
+                                        {{ $initialStock > 0 ? $initialStock : ' ' }}
+                                    </span>
+                                </li>
                             </ul>
                         </div>
 
+                        @include('frontend.product.partials.purchase-panel', [
+                            'product' => $product,
+                            'initialStock' => $initialStock,
+                        ])
+
                         <div class="product-short-description">
-                            <h5>Specification</h5>
+                            <strong class="font-size-20 text-dark">কার্যকারিতা</strong>
                             <div id="productDescription" class="description-content">
                                 {{ $product->shortDescription }}
                             </div>
@@ -175,121 +530,145 @@
                                 See More
                             </a>
                         </div>
+
+                        @php
+                            $hasProductDetails =
+                                filled($product->origin) ||
+                                filled($product->weight) ||
+                                filled($product->skin_type) ||
+                                !empty($product->key_ingredients) ||
+                                !empty($product->benefits);
+                        @endphp
+                        @if ($hasProductDetails)
+                            <section class="product-details-card mt-4" aria-labelledby="productDetailsHeading">
+                                <h3 id="productDetailsHeading" class="product-details-card__title">Product details</h3>
+                                <div class="table-responsive">
+                                    <table>
+                                        <tbody>
+                                            @if (filled($product->origin))
+                                                <tr>
+                                                    <th scope="row">Made in</th>
+                                                    <td>{{ $product->origin }}</td>
+                                                </tr>
+                                            @endif
+                                            @if (filled($product->weight))
+                                                <tr>
+                                                    <th scope="row">Weight</th>
+                                                    <td>{{ $product->weight }}</td>
+                                                </tr>
+                                            @endif
+                                            @if (filled($product->skin_type))
+                                                <tr>
+                                                    <th scope="row">Skin type</th>
+                                                    <td>{{ $product->skin_type }}</td>
+                                                </tr>
+                                            @endif
+                                            @if (!empty($product->key_ingredients))
+                                                <tr>
+                                                    <th scope="row">Key ingredients</th>
+                                                    <td>
+                                                        <ul class="product-details-list product-details-list--ingredients">
+                                                            @foreach ($product->key_ingredients as $ingredient)
+                                                                <li><i class="fas fa-check-circle" aria-hidden="true"></i>{{ $ingredient }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                            @if (!empty($product->benefits))
+                                                <tr>
+                                                    <th scope="row">Benefits</th>
+                                                    <td>
+                                                        <ul class="product-details-list product-details-list--benefits">
+                                                            @foreach ($product->benefits as $benefit)
+                                                                <li><i class="fas fa-check-square" aria-hidden="true"></i>{{ $benefit }}</li>
+                                                            @endforeach
+                                                        </ul>
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        @endif
                     </div>
                 </div>
 
-                <div class="mx-md-auto mx-lg-0 col-md-6 col-lg-4 col-xl-3">
-                    <form action="{{ route('addToCart') }}" method="POST">
-                        @csrf
-                        @php
-                            $initialVariation = $product->variations->first();
-                            $initialStock = (int) ($initialVariation
-                                ? $initialVariation->stock
-                                : productStock($product->id));
-                        @endphp
-                        <div class="mb-2">
-                            <div id="priceCard" class="card p-5 border-width-2 border-color-1 borders-radius-17">
-                                <div class="text-gray-9 font-size-14 pb-2 border-color-1 border-bottom mb-3">
-                                    Availability: <span class="text-green font-weight-bold"
-                                        id="stock_value">{{ $initialStock }}</span> in
-                                    stock
-                                </div>
-                                <h5 class="product_price mt-3">
-                                    <span id="product_price">
-                                        ৳{{ number_format($product->price, 0) }}
-                                    </span>
-                                </h5>
-                                <div class="mb-3">
-                                    <h6 class="font-size-14">Quantity</h6>
-                                    <div class="border rounded-pill py-1 w-md-60 height-35 px-3 border-color-1">
-                                        <div class="js-quantity row align-items-center">
-                                            <div class="col">
-                                                <input
-                                                    class="js-result form-control h-auto border-0 rounded p-0 shadow-none"
-                                                    type="number" value="1" min="1" max="10"
-                                                    name="quantity" readonly>
-                                            </div>
-                                            <div class="col-auto pr-1">
-                                                <a class="js-minus btn btn-icon btn-xs btn-outline-secondary rounded-circle border-0"
-                                                    href="javascript:;">
-                                                    <small class="fas fa-minus btn-icon__inner"></small>
-                                                </a>
-                                                <a class="js-plus btn btn-icon btn-xs btn-outline-secondary rounded-circle border-0"
-                                                    href="javascript:;">
-                                                    <small class="fas fa-plus btn-icon__inner"></small>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="mb-3">
-                                    @foreach ($product->variations->groupBy('attribute_id') as $variations)
-                                        <h6 class="mb-1">
-                                            {{ $variations->first()?->attribute?->name }}
-                                        </h6>
-
-                                        <select class="js-select selectpicker dropdown-select btn-block col-12 px-0"
-                                            data-style="btn-sm bg-white font-weight-normal py-2 border"
-                                            data-attribute-id="{{ $variations->first()->attribute_id }}" name="variation">
-
-                                            @foreach ($variations as $key => $variation)
-                                                <option value="{{ $variation->id }}" data-price="{{ $variation->price }}"
-                                                    data-stock="{{ $variation->stock }}"
-                                                    data-name="{{ $variation->attributeValue?->value }}"
-                                                    {{ $key == 0 ? 'selected' : '' }}>
-
-                                                    {{ $variation->attributeValue?->value }}
-
-                                                </option>
-                                            @endforeach
-
-                                        </select>
-                                    @endforeach
-                                </div>
-
-                                <input type="hidden" name="product_id" id="product_id" value="{{ $product->id }}">
-
-                                @if (productStock($product->id) > 0)
-                                    <div class="mb-2 pb-0dot5">
-                                        <button type="submit" class="btn btn-block btn-primary-dark"><i
-                                                class="ec ec-add-to-cart mr-2 font-size-20"></i> Add to Cart</button>
-                                    </div>
-                                    <div class="mb-3">
-                                        <button type="submit" name="submitBtn" value="buyNow"
-                                            class="btn btn-block btn-dark">
-                                            Buy Now
-                                        </button>
-                                    </div>
-                                @else
-                                    <div class="mb-2 pb-0dot5">
-                                        <button type="button" class="btn btn-block btn-secondary" disabled
-                                            style="cursor: not-allowed; background-color: #6c757d; border-color: #6c757d;">
-                                            Out of Stock
-                                        </button>
-                                    </div>
-                                @endif
-
-                            </div>
-                        </div>
-
-                        @error('quantity')
-                            {{ $message }}
-                        @enderror
-                        @error('variation')
-                            {{ $message }}
-                        @enderror
-                        @error('variation_id')
-                            {{ $message }}
-                        @enderror
-                    </form>
-                </div>
             </div>
         </div>
         <!-- End Single Product Body -->
         <div class="mb-8">
-            <section class="borders-radius-17 border p-4 px-lg-10 py-lg-9 mb-4" aria-labelledby="productDescriptionHeading">
-                <h3 id="productDescriptionHeading" class="font-size-20 mb-4">Description</h3>
-                <div>{!! $product->description !!}</div>
+            @php
+                $productInfoTabs = [
+                    ['key' => 'description', 'label' => 'Description', 'content' => $product->description],
+                    ['key' => 'faq', 'label' => 'FAQs', 'content' => $product->faq ?? ''],
+                    ['key' => 'how-to-use', 'label' => 'How to use', 'content' => $product->how_to_use ?? ''],
+                    ['key' => 'ingredients', 'label' => 'Ingredients', 'content' => $product->key_ingredients ?? []],
+                ];
+            @endphp
+            <section class="product-info-section mb-4" aria-label="Product information">
+                <ul class="nav product-info-tabs" role="tablist">
+                    @foreach ($productInfoTabs as $tab)
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link {{ $loop->first ? 'active' : '' }}"
+                                id="product-info-tab-{{ $product->id }}-{{ $tab['key'] }}"
+                                href="#product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
+                                data-toggle="tab" role="tab"
+                                aria-controls="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                                {{ $tab['label'] }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="tab-content px-lg-5">
+                    @foreach ($productInfoTabs as $tab)
+                        <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
+                            id="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
+                            role="tabpanel"
+                            aria-labelledby="product-info-tab-{{ $product->id }}-{{ $tab['key'] }}">
+                            @if ($tab['key'] === 'description')
+                                <div>{!! $tab['content'] !!}</div>
+                            @elseif ($tab['key'] === 'ingredients')
+                                @if (count($tab['content']))
+                                    <ul class="product-info-ingredients">
+                                        @foreach ($tab['content'] as $ingredient)
+                                            <li>{{ $ingredient }}</li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <p class="product-info-copy">No ingredients information is available yet.</p>
+                                @endif
+                            @elseif ($tab['key'] === 'faq')
+                                @if (filled($tab['content']))
+                                    <div class="product-faq-list">
+                                        @foreach (preg_split('/\r\n|\r|\n/', $tab['content']) as $faqLine)
+                                            @php
+                                                $faqLine = trim($faqLine);
+                                            @endphp
+                                            @if ($faqLine !== '')
+                                                @if (preg_match('/^Q\s*:/i', $faqLine))
+                                                    <p class="product-faq-question"><strong>{{ $faqLine }}</strong></p>
+                                                @else
+                                                    <p class="product-faq-answer">{{ $faqLine }}</p>
+                                                @endif
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="product-info-copy">No FAQs are available yet.</p>
+                                @endif
+                            @elseif ($tab['key'] === 'how-to-use')
+                                @if (filled($tab['content']))
+                                    <div class="product-info-copy">{{ $tab['content'] }}</div>
+                                @else
+                                    <p class="product-info-copy">Usage instructions are not available yet.</p>
+                                @endif
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
             </section>
 
             <section id="reviews" class="borders-radius-17 border p-4 px-lg-10 py-lg-9"
@@ -459,9 +838,6 @@
             $.HSCore.components.HSScrollNav.init($('.js-scroll-nav'), {
                 duration: 700
             });
-
-            // initialization of quantity counter
-            $.HSCore.components.HSQantityCounter.init('.js-quantity');
 
             // initialization of popups
             $.HSCore.components.HSFancyBox.init('.js-fancybox');
@@ -709,14 +1085,19 @@
             // ELEMENTS
             // ==========================================
             const priceElement = document.getElementById('product_price');
+            const originalPriceElement = document.getElementById('product_original_price');
+            const savingsElement = document.getElementById('product_savings');
             const stockElement = document.getElementById('stock_value');
             const quantityInput = document.getElementById('sidebar_qty');
+            const purchaseButtons = document.querySelectorAll('[data-product-purchase-button]');
 
             // ==========================================
             // INITIAL PRODUCT DATA
             // ==========================================
             let currentPrice = {{ $product->price ?? 0 }};
             let currentStock = {{ $initialStock }};
+            const discountType = @json(strtolower(trim((string) $product->discount_type)));
+            const discountAmount = Number(@json((float) ($product->discount ?? 0)));
 
 
             // ==========================================
@@ -741,6 +1122,32 @@
                     priceElement.textContent = formatPrice(currentPrice);
                 }
 
+                let originalPrice = 0;
+                let savingsLabel = '';
+
+                if (discountAmount > 0 && discountType === 'flat') {
+                    originalPrice = currentPrice + discountAmount;
+                    savingsLabel = discountAmount.toLocaleString('en-BD', {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 2
+                    }) + '৳ SAVE';
+                } else if (discountAmount > 0 && discountType === 'percentage' && discountAmount < 100) {
+                    originalPrice = currentPrice * (1 + discountAmount / 100);
+                    savingsLabel = discountAmount.toLocaleString('en-BD', {
+                        maximumFractionDigits: 2
+                    }) + '% SAVE';
+                }
+
+                const hasDiscount = originalPrice > currentPrice && savingsLabel !== '';
+                if (originalPriceElement) {
+                    originalPriceElement.textContent = hasDiscount ? formatPrice(originalPrice) : '';
+                    originalPriceElement.hidden = !hasDiscount;
+                }
+                if (savingsElement) {
+                    savingsElement.textContent = hasDiscount ? savingsLabel : '';
+                    savingsElement.hidden = !hasDiscount;
+                }
+
             }
 
 
@@ -750,7 +1157,23 @@
             function updateStock() {
 
                 if (stockElement) {
-                    stockElement.textContent = currentStock;
+                    stockElement.textContent = currentStock > 0 ? currentStock ;
+                    stockElement.classList.toggle('text-green', currentStock > 0);
+                    stockElement.classList.toggle('text-danger', currentStock <= 0);
+                }
+
+                if (quantityInput) {
+                    quantityInput.max = currentStock > 0 ? Math.min(10, currentStock) : 1;
+                }
+
+                purchaseButtons.forEach(function(button) {
+                    button.disabled = currentStock <= 0;
+                    button.hidden = currentStock <= 0;
+                });
+
+                const outOfStockButton = document.querySelector('[data-product-out-of-stock]');
+                if (outOfStockButton) {
+                    outOfStockButton.hidden = currentStock > 0;
                 }
 
             }
@@ -763,12 +1186,7 @@
 
                 if (quantityInput) {
 
-                    if (currentStock > 0) {
-                        quantityInput.value = 1;
-                    } else {
-                        quantityInput.value = 0;
-                    }
-
+                    quantityInput.value = 1;
                 }
 
             }
@@ -777,95 +1195,66 @@
             // ==========================================
             // VARIATION SELECT CHANGE
             // ==========================================
-            document.querySelectorAll('.dropdown-select').forEach(function(select) {
-
-                select.addEventListener('change', function() {
-
-                    // Selected option
-                    const selectedOption =
-                        this.options[this.selectedIndex];
+            document.querySelectorAll('.dropdown-select, .product-variation-radio').forEach(function(control) {
+                control.addEventListener('change', function() {
+                    const selectedOption = this.matches('.product-variation-radio')
+                        ? this
+                        : this.options[this.selectedIndex];
 
                     if (!selectedOption) {
                         return;
                     }
 
-                    // Get price
-                    currentPrice =
-                        parseFloat(selectedOption.dataset.price) || 0;
+                    currentPrice = parseFloat(selectedOption.dataset.price) || 0;
+                    currentStock = parseInt(selectedOption.dataset.stock, 10) || 0;
 
-                    // Get stock
-                    currentStock =
-                        parseInt(selectedOption.dataset.stock) || 0;
+                    if (this.matches('.product-variation-radio')) {
+                        document.querySelectorAll('.product-variation-option').forEach(function(option) {
+                            option.classList.toggle('is-selected', option.contains(control));
+                        });
+                    }
 
-                    // Debug
-                    console.log('Variation ID:', selectedOption.value);
-                    console.log('Variation Name:', selectedOption.dataset.name);
-                    console.log('Price:', currentPrice);
-                    console.log('Stock:', currentStock);
-
-                    // Update UI
                     updatePrice();
                     updateStock();
-
-                    // Reset quantity
                     resetQuantity();
-
                 });
-
             });
 
 
             // ==========================================
-            // PLUS BUTTON
-            // ==========================================
-            document.querySelectorAll('.s-plus').forEach(function(button) {
+            const plusButton = document.querySelector('.js-quantity .js-plus');
+            const minusButton = document.querySelector('.js-quantity .js-minus');
 
-                button.addEventListener('click', function() {
+            if (plusButton) {
+                plusButton.addEventListener('click', function(event) {
+                    event.preventDefault();
+
+                    if (!quantityInput || currentStock <= 0) {
+                        return;
+                    }
+
+                    const quantity = parseInt(quantityInput.value, 10) || 1;
+                    const maximum = parseInt(quantityInput.max, 10) || 1;
+                    if (quantity < maximum) {
+                        quantityInput.value = quantity + 1;
+                    }
+                });
+            }
+
+            if (minusButton) {
+                minusButton.addEventListener('click', function(event) {
+                    event.preventDefault();
 
                     if (!quantityInput) {
                         return;
                     }
 
-                    let quantity =
-                        parseInt(quantityInput.value) || 1;
-
-                    if (
-                        currentStock > 0 &&
-                        quantity < currentStock
-                    ) {
-                        quantity++;
-                    }
-
-                    quantityInput.value = quantity;
-
-                });
-
-            });
-
-
-            // ==========================================
-            // MINUS BUTTON
-            // ==========================================
-            document.querySelectorAll('.s-minus').forEach(function(button) {
-
-                button.addEventListener('click', function() {
-
-                    if (!quantityInput) {
-                        return;
-                    }
-
-                    let quantity =
-                        parseInt(quantityInput.value) || 1;
-
+                    const quantity = parseInt(quantityInput.value, 10) || 1;
                     if (quantity > 1) {
-                        quantity--;
+                        quantityInput.value = quantity - 1;
                     }
-
-                    quantityInput.value = quantity;
-
                 });
-
-            });
+            }
 
 
             // ==========================================
@@ -900,38 +1289,22 @@
             // INITIAL SELECTED VARIATION
             // ==========================================
             function initVariation() {
+                const selectedRadio = document.querySelector('.product-variation-radio:checked');
+                const firstSelect = document.querySelector('.dropdown-select');
+                const selectedOption = selectedRadio || (
+                    firstSelect ? firstSelect.options[firstSelect.selectedIndex] : null
+                );
 
-                const selects =
-                    document.querySelectorAll('.dropdown-select');
-
-                if (!selects.length) {
-
+                if (!selectedOption) {
                     updatePrice();
                     updateStock();
-
                     return;
                 }
 
-
-                // প্রথমে সব select-এর selected option থেকে
-                // price/stock নেওয়া হচ্ছে
-                const firstSelect = selects[0];
-
-                const selectedOption =
-                    firstSelect.options[firstSelect.selectedIndex];
-
-                if (selectedOption) {
-
-                    currentPrice =
-                        parseFloat(selectedOption.dataset.price) ||
-                        currentPrice;
-
-                    if (selectedOption.dataset.stock !== undefined && selectedOption.dataset.stock !== '') {
-                        currentStock = parseInt(selectedOption.dataset.stock, 10);
-                    }
-
+                currentPrice = parseFloat(selectedOption.dataset.price) || currentPrice;
+                if (selectedOption.dataset.stock !== undefined && selectedOption.dataset.stock !== '') {
+                    currentStock = parseInt(selectedOption.dataset.stock, 10);
                 }
-
 
                 updatePrice();
                 updateStock();
@@ -1072,9 +1445,8 @@
 
                                 }
 
-                                let customerName = review.customer ?
-                                    review.customer.name :
-                                    'Customer';
+                                let customerName = review.customer_name ||
+                                    (review.customer ? review.customer.name : 'Customer');
 
                                 let reviewDate = new Date(review.created_at)
                                     .toLocaleDateString('en-US', {
@@ -1082,6 +1454,18 @@
                                         month: 'long',
                                         day: 'numeric'
                                     });
+
+                                const sourceLabels = {
+                                    facebook: 'Facebook',
+                                    twitter: 'Twitter',
+                                    tiktok: 'TikTok',
+                                    website: 'Website'
+                                };
+                                const source = sourceLabels[(review.source || 'website').toLowerCase()] ||
+                                    'Website';
+                                const reviewImage = review.review_image_url ?
+                                    `<a href="${escapeHtml(review.review_image_url)}" target="_blank" rel="noopener noreferrer" class="d-inline-block mb-3"><img src="${escapeHtml(review.review_image_url)}" alt="Review proof image" class="img-fluid rounded border" style="max-width: 100%; max-height: 360px; object-fit: contain;"></a>` :
+                                    '';
 
                                 let reviewHtml = `
                             <div class="border-bottom border-color-1 pb-4 mb-4">
@@ -1094,16 +1478,13 @@
                                     ${escapeHtml(review.review)}
                                 </p>
 
-                                <div class="mb-2">
+                                ${reviewImage}
 
-                                    <strong>
-                                        ${escapeHtml(customerName)}
-                                    </strong>
-
-                                    <span class="font-size-13 text-gray-23">
-                                        - ${reviewDate}
-                                    </span>
-
+                                <div>
+                                    <strong>${escapeHtml(customerName)}</strong>
+                                    <div class="font-size-13 text-gray-23">
+                                        ${reviewDate} · ${escapeHtml(source)}
+                                    </div>
                                 </div>
 
                             </div>
