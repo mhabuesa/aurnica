@@ -1079,7 +1079,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'anti_aging']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/anti_aging.png') }}" alt="Anti Aging" class="img-fluid">
+                            <img src="{{ asset('images/anti_aging.png') }}" alt="Anti Aging" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div
@@ -1092,7 +1092,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'acne_care']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/acne_care.png') }}" alt="Acne Care" class="img-fluid">
+                            <img src="{{ asset('images/acne_care.png') }}" alt="Acne Care" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div
@@ -1105,7 +1105,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'oily_skin']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/oily_skin.png') }}" alt="Oily Skin" class="img-fluid">
+                            <img src="{{ asset('images/oily_skin.png') }}" alt="Oily Skin" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div
@@ -1118,7 +1118,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'dry_skin']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/dry_skin.png') }}" alt="Dry Skin" class="img-fluid">
+                            <img src="{{ asset('images/dry_skin.png') }}" alt="Dry Skin" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div
@@ -1131,7 +1131,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'melasma']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/melasma.png') }}" alt="Melasma" class="img-fluid">
+                            <img src="{{ asset('images/melasma.png') }}" alt="Melasma" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div
@@ -1144,7 +1144,7 @@
                     <a href="{{ route('shopByConcern', ['data' => 'spot']) }}" class="d-block text-decoration-none m-auto group concern-card">
                         <!-- Fixed Size Image Box -->
                         <div class="concern-img-box">
-                            <img src="{{ asset('shopByConcern/spot.png') }}" alt="Spot" class="img-fluid">
+                            <img src="{{ asset('images/spot.png') }}" alt="Spot" class="img-fluid">
                         </div>
                         <!-- Label Container -->
                         <div

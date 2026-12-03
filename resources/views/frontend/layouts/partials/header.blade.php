@@ -49,8 +49,8 @@
                                         name="q" id="searchproduct-item" placeholder="Search for Products"
                                         aria-label="Search for Products" aria-describedby="searchProduct1"
                                         aria-autocomplete="list" aria-controls="desktopProductSearchSuggestions"
-                                        aria-expanded="false" autocomplete="off" required
-                                        data-product-search-input data-suggestions-url="{{ route('search.product.ajax') }}"
+                                        aria-expanded="false" autocomplete="off" required data-product-search-input
+                                        data-suggestions-url="{{ route('search.product.ajax') }}"
                                         value="{{ request()->input('q') }}">
                                     <div class="input-group-append">
                                         <button class="btn btn-dark height-42 py-2 px-3 rounded-right-pill"
@@ -59,9 +59,9 @@
                                         </button>
                                     </div>
                                 </div>
-                                <div id="desktopProductSearchSuggestions"
-                                    class="product-search-suggestions" data-product-search-suggestions
-                                    role="listbox" aria-label="Product suggestions" hidden></div>
+                                <div id="desktopProductSearchSuggestions" class="product-search-suggestions"
+                                    data-product-search-suggestions role="listbox" aria-label="Product suggestions"
+                                    hidden></div>
                             </div>
                         </form>
                     </div>
@@ -92,10 +92,9 @@
                                 </li>
 
                                 @if (auth()->guard('customer')->check())
-                                    <li class="col d-xl-none pl-3 px-sm-3"><a
-                                            href="{{ route('customer.dashboard') }}" class="text-gray-90"
-                                            data-toggle="tooltip" data-placement="top" title="My Account"><i
-                                                class="font-size-22 ec ec-user"></i></a></li>
+                                    <li class="col d-xl-none pl-3 px-sm-3"><a href="{{ route('customer.dashboard') }}"
+                                            class="text-gray-90" data-toggle="tooltip" data-placement="top"
+                                            title="My Account"><i class="font-size-22 ec ec-user"></i></a></li>
                                 @else
                                     <li class="col d-xl-none pl-3 px-sm-3"><a href="{{ route('customer.login') }}"
                                             class="text-gray-90" data-toggle="tooltip" data-placement="top"
@@ -114,10 +113,10 @@
                                     <li class="col d-none d-xl-block px-2 px-sm-3">
                                         <a id="sidebarNavToggler" href="javascript:;" role="button"
                                             class="u-header-topbar__nav-link target-of-invoker-has-unfolds text-black"
-                                            aria-controls="sidebarContent" aria-haspopup="true"
-                                            aria-expanded="false" data-unfold-event="click"
-                                            data-unfold-hide-on-scroll="false" data-unfold-target="#sidebarContent"
-                                            data-unfold-type="css-animation" data-unfold-animation-in="fadeInRight"
+                                            aria-controls="sidebarContent" aria-haspopup="true" aria-expanded="false"
+                                            data-unfold-event="click" data-unfold-hide-on-scroll="false"
+                                            data-unfold-target="#sidebarContent" data-unfold-type="css-animation"
+                                            data-unfold-animation-in="fadeInRight"
                                             data-unfold-animation-out="fadeOutRight" data-unfold-duration="500">
                                             <i class="font-size-22 ec ec-user"></i>
                                         </a>
@@ -219,8 +218,7 @@
                     <!-- Secondary Menu -->
                     <div class="col secondary-menu py-0">
                         <!-- Nav -->
-                        <nav
-                            class="js-mega-menu navbar navbar-expand-md u-header__navbar u-header__navbar--no-space">
+                        <nav class="js-mega-menu navbar navbar-expand-md u-header__navbar u-header__navbar--no-space">
                             <!-- Navigation -->
                             <div id="navBar" class="collapse navbar-collapse u-header__navbar-collapse">
                                 <ul class="navbar-nav u-header__navbar-nav">
@@ -333,8 +331,7 @@
                                                     <div
                                                         class="nav-category-dropdown all-cat-mega-panel nav-category-dropdown--subcategory">
                                                         <div class="card-body p-4 bg-white shadow-lg border rounded">
-                                                            <div
-                                                                class="nav-category-dropdown__subsubcategory-grid">
+                                                            <div class="nav-category-dropdown__subsubcategory-grid">
                                                                 @foreach ($data->subcategory->subsubcategories as $subsubcategory)
                                                                     <a class="nav-category-dropdown__subsubcategory-tile"
                                                                         href="{{ route('subsubcategory', $subsubcategory->slug) }}">
@@ -364,22 +361,36 @@
                                             </li>
                                         @endif
                                     @endforeach
+                                    <li class="nav-item u-header__nav-item nav-category-item navMenu text-end">
+                                        <a class="nav-link u-header__nav-link"
+                                            href="{{ route('products', ['origin_beauty' => ['j-beauty']]) }}">
+                                            <img src="{{ asset('images/j-beauty.png') }}" alt=""
+                                                style="width: 20px; height: 20px; object-fit: contain; margin-right: 6px;">
+                                            J-Beauty
+                                        </a>
+                                    </li>
+                                    <li class="nav-item u-header__nav-item nav-category-item navMenu text-end">
+                                        <a class="nav-link u-header__nav-link"
+                                            href="{{ route('products', ['origin_beauty' => ['k-beauty']]) }}">
+                                            <img src="{{ asset('images/k-beauty.png') }}" alt=""
+                                                style="width: 20px; height: 20px; object-fit: contain; margin-right: 6px;">
+                                            K-Beauty
+                                        </a>
+                                    </li>
 
                                     @foreach ($navMenus as $navMenu)
                                         @php
-                                            $beautyOriginSlug = \Illuminate\Support\Str::slug($navMenu->name);
-                                            $beautyOriginSlug = in_array($beautyOriginSlug, ['j-beauty', 'k-beauty'], true)
-                                                ? $beautyOriginSlug
-                                                : null;
+                                            $navMenuSlugs = [
+                                                \Illuminate\Support\Str::slug($navMenu->slug),
+                                                \Illuminate\Support\Str::slug($navMenu->name),
+                                            ];
                                         @endphp
-                                        <li class="nav-item u-header__nav-item nav-category-item navMenu">
+                                        @continue(in_array('j-beauty', $navMenuSlugs, true) || in_array('k-beauty', $navMenuSlugs, true))
+                                        <li class="nav-item u-header__nav-item nav-category-item navMenu text-end">
                                             <a class="nav-link u-header__nav-link"
-                                                href="{{ $beautyOriginSlug
-                                                    ? route('products', ['origin_beauty' => [$beautyOriginSlug]])
-                                                    : route('navmenu.products', $navMenu->slug) }}">
+                                                href="{{ route('navmenu.products', $navMenu->slug) }}">
                                                 @if ($navMenu->icon)
-                                                    <img src="{{ asset($navMenu->icon) }}"
-                                                        alt=""
+                                                    <img src="{{ asset($navMenu->icon) }}" alt=""
                                                         style="width: 20px; height: 20px; object-fit: contain; margin-right: 6px;">
                                                 @else
                                                     <i class="fas fa-th-large mr-1" aria-hidden="true"></i>

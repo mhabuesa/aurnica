@@ -24,6 +24,15 @@ use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
+    private const KNOWN_SKIN_TYPES = [
+        'anti_aging' => 'Anti Aging',
+        'acne_care' => 'Acne care',
+        'oily_skin' => 'Oily Skin',
+        'dry_skin' => 'Dry Skin',
+        'melasma' => 'Melasma',
+        'spot' => 'Spot',
+    ];
+
     public function product($slug)
     {
         if (Product::where('slug', $slug)->doesntExist()) {
@@ -305,7 +314,16 @@ class ProductController extends Controller
             $sidebarData = $this->categorySidebarData();
             $activeConcern = $sidebarData['concerns']->firstWhere('slug', $data);
 
-            abort_unless($activeConcern, 404);
+            if (!$activeConcern) {
+                abort_unless(isset(self::KNOWN_SKIN_TYPES[$data]), 404);
+
+                $activeConcern = (object) [
+                    'slug' => $data,
+                    'name' => self::KNOWN_SKIN_TYPES[$data],
+                    'products_count' => 0,
+                ];
+                $sidebarData['concerns']->push($activeConcern);
+            }
         }
 
         $filters = $this->catalogFilters($request, [
@@ -317,7 +335,7 @@ class ProductController extends Controller
         $this->applyCatalogSort($query, $filters['sort']);
         $products = $query->paginate(20);
 
-        $concernName = $activeConcern->name ?? ucwords(str_replace('_', ' ', $data));
+        $concernName = $activeConcern->name ?? (self::KNOWN_SKIN_TYPES[$data] ?? ucwords(str_replace('_', ' ', $data)));
 
         return $this->catalogPage(
             $request,
