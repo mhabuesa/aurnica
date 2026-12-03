@@ -11,7 +11,7 @@ class LatestProductsObserver
      */
     public function created(Product $product): void
     {
-        cache()->forget('latestProducts');
+        cache()->forget('latestProductsWithReviews');
     }
 
     /**
@@ -19,7 +19,7 @@ class LatestProductsObserver
      */
     public function updated(Product $product): void
     {
-        cache()->forget('latestProducts');
+        cache()->forget('latestProductsWithReviews');
     }
 
     /**
@@ -27,7 +27,7 @@ class LatestProductsObserver
      */
     public function deleted(Product $product): void
     {
-        cache()->forget('latestProducts');
+        cache()->forget('latestProductsWithReviews');
     }
 
     /**
