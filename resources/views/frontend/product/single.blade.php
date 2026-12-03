@@ -131,7 +131,7 @@
             list-style: none;
         }
 
-        .product-details-list li + li {
+        .product-details-list li+li {
             margin-top: 4px;
         }
 
@@ -434,9 +434,11 @@
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a
                                 href="{{ route('category', $product->category->slug) }}">{{ $product->category->name }}</a>
                         </li>
-                        <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a
-                                href="{{ route('subcategory', $product->subcategory->slug) }}">{{ $product->subcategory->name }}</a>
-                        </li>
+                        @if ($product->subcategory)
+                            <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a
+                                    href="{{ route('subcategory', $product->subcategory->slug) }}">{{ $product->subcategory->name ?? 'N/A' }}</a>
+                            </li>
+                        @endif
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1 active" aria-current="page">
                             {{ $product->name }}</li>
                     </ol>
@@ -451,9 +453,7 @@
         <div class="product-main-section">
             @php
                 $initialVariation = $product->variations->first();
-                $initialStock = (int) ($initialVariation
-                    ? $initialVariation->stock
-                    : productStock($product->id));
+                $initialStock = (int) ($initialVariation ? $initialVariation->stock : productStock($product->id));
             @endphp
             <div class="row">
                 <div class="col-md-6 col-lg-6 col-xl-6 mb-4 mb-md-0">
@@ -487,7 +487,8 @@
                                 href="{{ route('product', $product->slug) }}#reviews">
                                 <span class="{{ $product->reviews_count > 0 ? 'text-warning' : 'text-muted' }} mr-2">
                                     @for ($star = 0; $star < 5; $star++)
-                                        <small class="{{ $product->reviews_count > 0 ? 'fas fa-star' : 'far fa-star' }}"></small>
+                                        <small
+                                            class="{{ $product->reviews_count > 0 ? 'fas fa-star' : 'far fa-star' }}"></small>
                                     @endfor
                                 </span>
                                 <span class="text-secondary font-size-13">({{ $product->reviews_count }})</span>
@@ -506,7 +507,8 @@
                                 <li><strong class="text-dark fw-5">Sold :</strong>
                                     {{ shortNumber($product->orderDetails->sum('qty')) }}</li>
                                 <li class="product-stock-availability">
-                                    <strong id="stock_status" class="{{ $initialStock > 0 ? 'text-dark' : 'text-danger' }} fw-5">{{ $initialStock > 0 ? 'In Stock:' : 'Out of Stock' }}</strong>
+                                    <strong id="stock_status"
+                                        class="{{ $initialStock > 0 ? 'text-dark' : 'text-danger' }} fw-5">{{ $initialStock > 0 ? 'In Stock:' : 'Out of Stock' }}</strong>
                                     <span id="stock_value"
                                         class="{{ $initialStock > 0 ? 'text-green' : 'text-danger' }} font-weight-bold">
                                         {{ $initialStock > 0 ? $initialStock : '' }}
@@ -569,7 +571,8 @@
                                                     <td>
                                                         <ul class="product-details-list product-details-list--ingredients">
                                                             @foreach ($product->key_ingredients as $ingredient)
-                                                                <li><i class="fas fa-check-circle" aria-hidden="true"></i>{{ $ingredient }}</li>
+                                                                <li><i class="fas fa-check-circle"
+                                                                        aria-hidden="true"></i>{{ $ingredient }}</li>
                                                             @endforeach
                                                         </ul>
                                                     </td>
@@ -581,7 +584,8 @@
                                                     <td>
                                                         <ul class="product-details-list product-details-list--benefits">
                                                             @foreach ($product->benefits as $benefit)
-                                                                <li><i class="fas fa-check-square" aria-hidden="true"></i>{{ $benefit }}</li>
+                                                                <li><i class="fas fa-check-square"
+                                                                        aria-hidden="true"></i>{{ $benefit }}</li>
                                                             @endforeach
                                                         </ul>
                                                     </td>
@@ -613,9 +617,8 @@
                         <li class="nav-item" role="presentation">
                             <a class="nav-link {{ $loop->first ? 'active' : '' }}"
                                 id="product-info-tab-{{ $product->id }}-{{ $tab['key'] }}"
-                                href="#product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
-                                data-toggle="tab" role="tab"
-                                aria-controls="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
+                                href="#product-info-panel-{{ $product->id }}-{{ $tab['key'] }}" data-toggle="tab"
+                                role="tab" aria-controls="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
                                 aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                 {{ $tab['label'] }}
                             </a>
@@ -625,8 +628,7 @@
                 <div class="tab-content px-lg-5">
                     @foreach ($productInfoTabs as $tab)
                         <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
-                            id="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
-                            role="tabpanel"
+                            id="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}" role="tabpanel"
                             aria-labelledby="product-info-tab-{{ $product->id }}-{{ $tab['key'] }}">
                             @if ($tab['key'] === 'description')
                                 <div>{!! $tab['content'] !!}</div>
@@ -649,7 +651,8 @@
                                             @endphp
                                             @if ($faqLine !== '')
                                                 @if (preg_match('/^Q\s*:/i', $faqLine))
-                                                    <p class="product-faq-question"><strong>{{ $faqLine }}</strong></p>
+                                                    <p class="product-faq-question"><strong>{{ $faqLine }}</strong>
+                                                    </p>
                                                 @else
                                                     <p class="product-faq-answer">{{ $faqLine }}</p>
                                                 @endif
@@ -671,8 +674,7 @@
                 </div>
             </section>
 
-            <section id="reviews" class="borders-radius-17 border p-4 px-lg-10 py-lg-9"
-                aria-label="Customer reviews">
+            <section id="reviews" class="borders-radius-17 border p-4 px-lg-10 py-lg-9" aria-label="Customer reviews">
                 @include('frontend.product.partials.review', ['product' => $product])
             </section>
         </div>
@@ -1208,9 +1210,9 @@
             // ==========================================
             document.querySelectorAll('.dropdown-select, .product-variation-radio').forEach(function(control) {
                 control.addEventListener('change', function() {
-                    const selectedOption = this.matches('.product-variation-radio')
-                        ? this
-                        : this.options[this.selectedIndex];
+                    const selectedOption = this.matches('.product-variation-radio') ?
+                        this :
+                        this.options[this.selectedIndex];
 
                     if (!selectedOption) {
                         return;
@@ -1222,8 +1224,10 @@
                     currentStock = Number.isFinite(selectedStock) ? Math.max(0, selectedStock) : 0;
 
                     if (this.matches('.product-variation-radio')) {
-                        document.querySelectorAll('.product-variation-option').forEach(function(option) {
-                            option.classList.toggle('is-selected', option.contains(control));
+                        document.querySelectorAll('.product-variation-option').forEach(function(
+                            option) {
+                            option.classList.toggle('is-selected', option.contains(
+                            control));
                         });
                     }
 
@@ -1474,7 +1478,8 @@
                                     tiktok: 'TikTok',
                                     website: 'Website'
                                 };
-                                const source = sourceLabels[(review.source || 'website').toLowerCase()] ||
+                                const source = sourceLabels[(review.source || 'website')
+                                        .toLowerCase()] ||
                                     'Website';
                                 const reviewImage = review.review_image_url ?
                                     `<a href="${escapeHtml(review.review_image_url)}" target="_blank" rel="noopener noreferrer" class="d-inline-block mb-3"><img src="${escapeHtml(review.review_image_url)}" alt="Review proof image" class="img-fluid rounded border" style="max-width: 100%; max-height: 360px; object-fit: contain;"></a>` :

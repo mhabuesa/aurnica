@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductGallery;
 use App\Models\ProductMeta;
 use App\Models\ProductVariation;
+use App\Models\Review;
 use App\Models\Subcategory;
 use App\Models\Subsubcategory;
 use App\Traits\ImageSaveTrait;
@@ -254,8 +255,32 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $product = Product::find($id);
-        return view('backend.product.show', compact('product'));
+        $product = Product::with([
+            'brand',
+            'category',
+            'subcategory',
+            'meta',
+            'galleries',
+            'variations.attribute',
+            'variations.attributeValue',
+        ])->findOrFail($id);
+
+        $productReviews = Review::with('customer')
+            ->whereJsonContains('product_id', (int) $product->id);
+
+        $reviewCount = (clone $productReviews)->count();
+        $averageRating = (float) (clone $productReviews)->avg('rating');
+        $reviews = $productReviews
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('backend.product.show', compact(
+            'product',
+            'reviews',
+            'reviewCount',
+            'averageRating'
+        ));
     }
 
     /**
@@ -400,6 +425,7 @@ class ProductController extends Controller
             'origin' => ['nullable', 'string', 'max:255'],
             'weight' => ['nullable', 'string', 'max:255'],
             'skin_type' => ['nullable', 'string', 'max:255'],
+            'origin_beauty' => ['nullable', 'string', 'max:255'],
             'key_ingredients' => ['nullable', 'string', 'max:10000'],
             'benefits' => ['nullable', 'string', 'max:10000'],
             'faq' => ['nullable', 'string'],

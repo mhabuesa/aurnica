@@ -19,29 +19,46 @@
         </div>
         <div class="block-content block-content-full">
             <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label class="form-label" for="origin">Made in / Origin</label>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="origin">Made in / Origin <span class="text-danger">*</span></label>
                     <input class="form-control" id="origin" name="origin" type="text"
-                        value="{{ old('origin', $product->origin ?? '') }}" maxlength="255">
+                        value="{{ old('origin', $product->origin ?? '') }}" maxlength="255" placeholder="e.g. USA" required>
                     @error('origin')
                         <small class="text-danger">{{ $message }}</small>
                     @enderror
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label" for="weight">Weight</label>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="weight">Weight <span class="text-danger">*</span></label>
                     <input class="form-control" id="weight" name="weight" type="text"
                         value="{{ old('weight', $product->weight ?? '') }}" maxlength="255"
-                        placeholder="e.g. 30ml">
+                        placeholder="e.g. 30ml" required>
                     @error('weight')
                         <small class="text-danger">{{ $message }}</small>
                     @enderror
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label" for="skin_type">Skin type</label>
-                    <input class="form-control" id="skin_type" name="skin_type" type="text"
-                        value="{{ old('skin_type', $product->skin_type ?? '') }}" maxlength="255"
-                        placeholder="e.g. Oily skin, Combination skin">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="skin_type">Skin type <span class="text-danger">*</span></label>
+                        <select name="skin_type" id="skin_type" class="form-select" required>
+                            <option value="">Select Skin Type</option>
+                            <option value="Anti Aging" {{ old('skin_type', $product->skin_type ?? '') == 'Anti Aging' ? 'selected' : '' }}>Anti Aging</option>
+                            <option value="Acne care" {{ old('skin_type', $product->skin_type ?? '') == 'Acne care' ? 'selected' : '' }}>Acne care</option>
+                            <option value="Oily Skin" {{ old('skin_type', $product->skin_type ?? '') == 'Oily Skin' ? 'selected' : '' }}>Oily Skin</option>
+                            <option value="Dry Skin" {{ old('skin_type', $product->skin_type ?? '') == 'Dry Skin' ? 'selected' : '' }}>Dry Skin</option>
+                            <option value="Melasma" {{ old('skin_type', $product->skin_type ?? '') == 'Melasma' ? 'selected' : '' }}>Melasma</option>
+                            <option value="Spot" {{ old('skin_type', $product->skin_type ?? '') == 'Spot' ? 'selected' : '' }}> Spot </option>
+                        </select>
                     @error('skin_type')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label" for="origin_beauty">Origin Beauty</label>
+                        <select name="origin_beauty" id="origin_beauty" class="form-select">
+                            <option value="">Select Origin</option>
+                            <option value="k-beauty" {{ old('origin_beauty', $product->origin_beauty ?? '') == 'k-beauty' ? 'selected' : '' }}>K-Beauty</option>
+                            <option value="j-beauty" {{ old('origin_beauty', $product->origin_beauty ?? '') == 'j-beauty' ? 'selected' : '' }}>J-Beauty</option>
+                        </select>
+                    @error('origin_beauty')
                         <small class="text-danger">{{ $message }}</small>
                     @enderror
                 </div>

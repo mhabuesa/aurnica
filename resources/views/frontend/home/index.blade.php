@@ -503,7 +503,7 @@
                 font-size: 18px;
             }
 
-            .concern-section > .d-flex {
+            .concern-section>.d-flex {
                 margin-bottom: 16px !important;
             }
 
@@ -516,9 +516,7 @@
             }
         }
     </style>
-@endpush
 
-@push('header_script')
     <style>
         .customer-reviews-section {
             padding: 18px 0 42px;
@@ -582,7 +580,7 @@
             height: auto;
         }
 
-        .customer-reviews-carousel .slick-slide > div {
+        .customer-reviews-carousel .slick-slide>div {
             height: 100%;
             padding: 4px 8px;
         }
@@ -801,7 +799,7 @@
                 margin: 0 -4px;
             }
 
-            .customer-reviews-carousel .slick-slide > div {
+            .customer-reviews-carousel .slick-slide>div {
                 padding: 4px;
             }
 
@@ -1050,8 +1048,9 @@
         @endif
         <!-- End Full banner -->
 
+
         {{-- ShopBy Concern --}}
-        {{-- <div class="mb-3 position-relative">
+        <div class="mb-3 position-relative concern-section">
             <!-- Header Section -->
             <div class="d-flex align-items-center mb-3">
                 <span class="bg-danger d-inline-block mr-2" style="width: 4px; height: 22px;"></span>
@@ -1059,61 +1058,13 @@
             </div>
 
             <!-- Carousel Wrapper -->
-            <div class="js-slick-carousel u-slick brand-carousel position-relative" data-slides-show="5"
-                data-slides-scroll="1"
-                data-arrows-classes="d-flex position-absolute top-50 z-index-2 u-slick__arrow u-slick__arrow-centered--y rounded-circle bg-white shadow-sm"
-                data-arrow-left-classes="fa fa-angle-left u-slick__arrow-classic-inner"
-                data-arrow-right-classes="fa fa-angle-right u-slick__arrow-classic-inner"
-                data-p-arrows-classes="right-0 left-0" data-autoplay="true" data-speed="600" data-infinite="true"
+            <div class="js-slick-carousel u-slick brand-carousel position-relative concern-carousel" data-slides-show="5"
+                data-slides-scroll="1" data-arrows="true"
+                data-arrows-classes="d-flex justify-content-center align-items-center position-absolute z-index-2 rounded-circle bg-white shadow-sm concern-arrow"
+                data-arrow-left-classes="fa fa-angle-left concern-arrow-prev"
+                data-arrow-right-classes="fa fa-angle-right concern-arrow-next" data-autoplay="false" data-speed="600"
+                data-infinite="true"
                 data-responsive='[{
-            "breakpoint": 992,
-            "settings": { "slidesToShow": 4 }
-            }, {
-                "breakpoint": 768,
-                "settings": { "slidesToShow": 3 }
-            }, {
-                "breakpoint": 554,
-                "settings": { "slidesToShow": 2 }
-            }]'>
-
-                @foreach ($shopByConcern->subcategories as $subcategory)
-                    <div class="js-slide px-2">
-                        <a href="#" class="d-block text-decoration-none m-auto group">
-                            <!-- Image Container -->
-                            <div class="overflow-hidden mb-0" style="height: 180px;">
-                                <img class="w-100 h-100 img-fluid" style="object-fit: cover;"
-                                    src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
-                            </div>
-                            <!-- Label Container -->
-                            <div
-                                class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center">
-                                {{ $subcategory->name }}
-                            </div>
-                        </a>
-                    </div>
-                @endforeach
-
-            </div>
-        </div> --}}
-
-
-        @if (!empty($shopByConcern) && !empty($shopByConcern->subcategories) && count($shopByConcern->subcategories) > 0)
-            {{-- ShopBy Concern --}}
-            <div class="mb-3 position-relative concern-section">
-                <!-- Header Section -->
-                <div class="d-flex align-items-center mb-3">
-                    <span class="bg-danger d-inline-block mr-2" style="width: 4px; height: 22px;"></span>
-                    <h3 class="section-title mb-0 font-weight-bold font-size-22 text-dark">Shop by concern</h3>
-                </div>
-
-                <!-- Carousel Wrapper -->
-                <div class="js-slick-carousel u-slick brand-carousel position-relative concern-carousel"
-                    data-slides-show="5" data-slides-scroll="1" data-arrows="true"
-                    data-arrows-classes="d-flex justify-content-center align-items-center position-absolute z-index-2 rounded-circle bg-white shadow-sm concern-arrow"
-                    data-arrow-left-classes="fa fa-angle-left concern-arrow-prev"
-                    data-arrow-right-classes="fa fa-angle-right concern-arrow-next" data-autoplay="false"
-                    data-speed="600" data-infinite="true"
-                    data-responsive='[{
                 "breakpoint": 992,
                 "settings": { "slidesToShow": 4 }
             }, {
@@ -1124,25 +1075,87 @@
                 "settings": { "slidesToShow": 2 }
             }]'>
 
-                    @foreach ($shopByConcern->subcategories as $subcategory)
-                        <div class="js-slide px-2">
-                            <a href="{{ route('subcategory', $subcategory->slug) }}" class="d-block text-decoration-none m-auto group concern-card">
-                                <!-- Fixed Size Image Box -->
-                                <div class="concern-img-box">
-                                    <img src="{{ $subcategory->logo }}" alt="{{ $subcategory->name }}">
-                                </div>
-                                <!-- Label Container -->
-                                <div
-                                    class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
-                                    {{ $subcategory->name }}
-                                </div>
-                            </a>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/anti_aging.png') }}" alt="Anti Aging" class="img-fluid">
                         </div>
-                    @endforeach
-
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Anti Aging
+                        </div>
+                    </a>
                 </div>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/acne_care.png') }}" alt="Acne Care" class="img-fluid">
+                        </div>
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Acne Care
+                        </div>
+                    </a>
+                </div>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/oily_skin.png') }}" alt="Oily Skin" class="img-fluid">
+                        </div>
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Oily Skin
+                        </div>
+                    </a>
+                </div>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/dry_skin.png') }}" alt="Dry Skin" class="img-fluid">
+                        </div>
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Dry Skin
+                        </div>
+                    </a>
+                </div>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/melasma.png') }}" alt="Melasma" class="img-fluid">
+                        </div>
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Melasma
+                        </div>
+                    </a>
+                </div>
+                <div class="js-slide px-2">
+                    <a href="#" class="d-block text-decoration-none m-auto group concern-card">
+                        <!-- Fixed Size Image Box -->
+                        <div class="concern-img-box">
+                            <img src="{{ asset('shopByConcern/spot.png') }}" alt="Spot" class="img-fluid">
+                        </div>
+                        <!-- Label Container -->
+                        <div
+                            class="bg-light py-2 text-uppercase font-weight-bold font-size-13 text-secondary text-center text-truncate px-2">
+                            Spot
+                        </div>
+                    </a>
+                </div>
+
             </div>
-        @endif
+        </div>
 
         <!-- End Banner -->
         <!-- Todays Deal products -->
@@ -1536,7 +1549,7 @@
                     }]'>
                     @foreach ($customerReviews as $review)
                         @php
-                            $customerName = $review->customer_name ?: ($review->customer?->name ?? 'Customer');
+                            $customerName = $review->customer_name ?: $review->customer?->name ?? 'Customer';
                             $source = strtolower(trim($review->source ?: 'website'));
                             $sourceDetails = [
                                 'facebook' => ['Facebook', 'fa-brands fa-facebook-f'],
@@ -1545,7 +1558,10 @@
                                 'twitter' => ['Twitter', 'fa-brands fa-twitter'],
                                 'website' => ['Website', 'fa-solid fa-globe'],
                             ];
-                            [$sourceLabel, $sourceIcon] = $sourceDetails[$source] ?? [ucfirst($source), 'fa-solid fa-globe'];
+                            [$sourceLabel, $sourceIcon] = $sourceDetails[$source] ?? [
+                                ucfirst($source),
+                                'fa-solid fa-globe',
+                            ];
                             $hasLongReview = \Illuminate\Support\Str::length($review->review) > 160;
                         @endphp
                         <div class="js-slide">
@@ -1562,12 +1578,14 @@
                                             <div class="customer-review-stars"
                                                 aria-label="{{ $review->rating }} out of 5 stars">
                                                 @for ($star = 1; $star <= 5; $star++)
-                                                    <i class="fa-solid fa-star {{ $star <= $review->rating ? '' : 'text-muted' }}"></i>
+                                                    <i
+                                                        class="fa-solid fa-star {{ $star <= $review->rating ? '' : 'text-muted' }}"></i>
                                                 @endfor
                                             </div>
                                         </div>
                                     </div>
-                                    <time class="customer-review-date" datetime="{{ $review->created_at?->toDateString() }}">
+                                    <time class="customer-review-date"
+                                        datetime="{{ $review->created_at?->toDateString() }}">
                                         {{ $review->created_at?->format('M d, Y') }}
                                     </time>
                                 </div>
@@ -1575,7 +1593,8 @@
                                 <div class="customer-review-badges">
                                     <span class="customer-review-verified">
                                         <svg viewBox="0 0 20 20" aria-hidden="true">
-                                            <path d="M10 1.5 3 4v5.1c0 4.2 2.9 7.9 7 9.4 4.1-1.5 7-5.2 7-9.4V4l-7-2.5Zm0 2.1 4.8 1.7v3.8c0 3.2-2 6.1-4.8 7.4-2.8-1.3-4.8-4.2-4.8-7.4V5.3L10 3.6Zm-1 7.8-2-2-1.2 1.2L9 13.8l5.2-5.2L13 7.4 9 11.4Z" />
+                                            <path
+                                                d="M10 1.5 3 4v5.1c0 4.2 2.9 7.9 7 9.4 4.1-1.5 7-5.2 7-9.4V4l-7-2.5Zm0 2.1 4.8 1.7v3.8c0 3.2-2 6.1-4.8 7.4-2.8-1.3-4.8-4.2-4.8-7.4V5.3L10 3.6Zm-1 7.8-2-2-1.2 1.2L9 13.8l5.2-5.2L13 7.4 9 11.4Z" />
                                         </svg>
                                         Verified
                                     </span>

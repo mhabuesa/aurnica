@@ -74,6 +74,73 @@
                     </div>
                 </div>
             @endif
+
+            @php
+                $hasProductDetails = filled($product->origin)
+                    || filled($product->origin_beauty)
+                    || filled($product->weight)
+                    || filled($product->skin_type)
+                    || !empty($product->key_ingredients)
+                    || !empty($product->benefits)
+                    || filled($product->faq)
+                    || filled($product->how_to_use);
+            @endphp
+            <div class="block block-rounded js-ecom-div-cart d-none d-xl-block">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-fw fa-info-circle text-muted me-1"></i> Product Details
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @if ($hasProductDetails)
+                        <div class="table-responsive">
+                            <table class="table table-borderless table-sm table-vcenter">
+                                <tbody>
+                                    @foreach ([
+                                        'Made in / Origin' => $product->origin,
+                                        'Beauty origin' => $product->origin_beauty,
+                                        'Weight' => $product->weight,
+                                        'Skin type' => $product->skin_type,
+                                    ] as $label => $value)
+                                        @if (filled($value))
+                                            <tr>
+                                                <th class="w-50">{{ $label }}</th>
+                                                <td>{{ $value }}</td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                    @if (!empty($product->key_ingredients))
+                                        <tr>
+                                            <th>Key ingredients</th>
+                                            <td>{{ implode(', ', $product->key_ingredients) }}</td>
+                                        </tr>
+                                    @endif
+                                    @if (!empty($product->benefits))
+                                        <tr>
+                                            <th>Benefits</th>
+                                            <td>{{ implode(', ', $product->benefits) }}</td>
+                                        </tr>
+                                    @endif
+                                    @if (filled($product->faq))
+                                        <tr>
+                                            <th>FAQs</th>
+                                            <td>{!! nl2br(e($product->faq)) !!}</td>
+                                        </tr>
+                                    @endif
+                                    @if (filled($product->how_to_use))
+                                        <tr>
+                                            <th>How to use</th>
+                                            <td>{!! nl2br(e($product->how_to_use)) !!}</td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <p class="text-muted mb-0">No additional product details have been added.</p>
+                    @endif
+                </div>
+            </div>
         </div>
         <div class="col-xl-8 order-xl-0">
             <div class="block block-rounded">
@@ -108,19 +175,19 @@
                             <table class="table table-borderless table-sm table-hover table-vcenter">
                                 <tr>
                                     <th>Brand</th>
-                                    <td>: {{ $product->brand->name }}</td>
+                                    <td>: {{ $product->brand?->name ?? 'N/A' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Category</th>
-                                    <td>: {{ $product->category->name }}</td>
+                                    <td>: {{ $product->category?->name ?? 'N/A' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Subcategory</th>
-                                    <td>: {{ $product->subcategory->name }}</td>
+                                    <td>: {{ $product->subcategory->name ?? 'N/A' }}</td>
                                 </tr>
                                 <tr>
                                     <th>Stock</th>
-                                    <td>: {{ $product->stock }}</td>
+                                    <td>: {{ $product->variations->isNotEmpty() ? $product->variations->sum('stock') : $product->stock }}</td>
                                 </tr>
                             </table>
 
@@ -153,218 +220,89 @@
                             <li class="nav-item">
                                 <button type="button" class="nav-link active" id="ecom-product-info-tab"
                                     data-bs-toggle="tab" data-bs-target="#ecom-product-info" role="tab"
-                                    aria-controls="ecom-product-reviews" aria-selected="true">Info</button>
-                            </li>
-                            <li class="nav-item">
-                                <button type="button" class="nav-link" id="ecom-product-comments-tab" data-bs-toggle="tab"
-                                    data-bs-target="#ecom-product-comments" role="tab"
-                                    aria-controls="ecom-product-reviews" aria-selected="false">Comments</button>
+                                    aria-controls="ecom-product-info" aria-selected="true">Info</button>
                             </li>
                             <li class="nav-item">
                                 <button type="button" class="nav-link" id="ecom-product-reviews-tab" data-bs-toggle="tab"
                                     data-bs-target="#ecom-product-reviews" role="tab"
-                                    aria-controls="ecom-product-reviews" aria-selected="false">Reviews</button>
+                                    aria-controls="ecom-product-reviews" aria-selected="false">
+                                    Reviews <span class="badge bg-primary ms-1">{{ $reviewCount }}</span>
+                                </button>
                             </li>
                         </ul>
                         <div class="block-content tab-content">
                             <div class="tab-pane pull-x active" id="ecom-product-info" role="tabpanel"
                                 aria-labelledby="ecom-product-info-tab" tabindex="0">
-                                <p>
-                                    {!! $product->description !!}
-                                </p>
-                            </div>
-                            <div class="tab-pane pull-x fs-sm" id="ecom-product-comments" role="tabpanel"
-                                aria-labelledby="ecom-product-comments-tab" tabindex="0">
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar3.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <a class="fw-semibold" href="javascript:void(0)">Amanda Powell</a>
-                                        <mark class="fw-semibold text-danger">Purchased</mark>
-                                        <p class="my-1">High quality, thanks so much for sharing!</p>
-                                        <a class="me-1" href="javascript:void(0)">Like</a>
-                                        <a class="me-1" href="javascript:void(0)">Reply</a>
-                                        <span class="text-muted"><em>12 min ago</em></span>
-                                        <div class="d-flex mt-3">
-                                            <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                                <img class="img-avatar img-avatar32"
-                                                    src="{{ asset('assets') }}/media/avatars/avatar2.jpg" alt="">
-                                            </a>
-                                            <div class="flex-grow-1">
-                                                <a class="fw-semibold" href="javascript:void(0)">Emma Cooper</a>
-                                                <mark class="fw-semibold text-success">Author</mark>
-                                                <p class="my-1">Thanks so much!!</p>
-                                                <a class="me-1" href="javascript:void(0)">Like</a>
-                                                <a class="me-1" href="javascript:void(0)">Reply</a>
-                                                <span class="text-muted"><em>20 min ago</em></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar12.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <a class="fw-semibold" href="javascript:void(0)">Carl Wells</a>
-                                        <mark class="fw-semibold text-danger">Purchased</mark>
-                                        <p class="my-1">Great work, thank you!</p>
-                                        <a class="me-1" href="javascript:void(0)">Like</a>
-                                        <a class="me-1" href="javascript:void(0)">Reply</a>
-                                        <span class="text-muted"><em>30 min ago</em></span>
-                                        <div class="d-flex mt-3">
-                                            <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                                <img class="img-avatar img-avatar32"
-                                                    src="{{ asset('assets') }}/media/avatars/avatar2.jpg" alt="">
-                                            </a>
-                                            <div class="flex-grow-1">
-                                                <a class="fw-semibold" href="javascript:void(0)">Emma Cooper</a>
-                                                <mark class="fw-semibold text-success">Author</mark>
-                                                <p class="my-1">Thanks so much!!</p>
-                                                <a class="me-1" href="javascript:void(0)">Like</a>
-                                                <a class="me-1" href="javascript:void(0)">Reply</a>
-                                                <span class="text-muted"><em>20 min ago</em></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar14.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <a class="fw-semibold" href="javascript:void(0)">Albert Ray</a>
-                                        <p class="my-1">Really nice!</p>
-                                        <a class="me-1" href="javascript:void(0)">Like</a>
-                                        <a class="me-1" href="javascript:void(0)">Reply</a>
-                                        <span class="text-muted"><em>42 min ago</em></span>
-                                        <div class="d-flex mt-3">
-                                            <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                                <img class="img-avatar img-avatar32"
-                                                    src="{{ asset('assets') }}/media/avatars/avatar2.jpg" alt="">
-                                            </a>
-                                            <div class="flex-grow-1">
-                                                <a class="fw-semibold" href="javascript:void(0)">Emma Cooper</a>
-                                                <mark class="fw-semibold text-success">Author</mark>
-                                                <p class="my-1">Thanks so much!!</p>
-                                                <a class="me-1" href="javascript:void(0)">Like</a>
-                                                <a class="me-1" href="javascript:void(0)">Reply</a>
-                                                <span class="text-muted"><em>20 min ago</em></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                <h5 class="fw-semibold">Short description</h5>
+                                <p>{{ $product->shortDescription ?: 'No short description available.' }}</p>
+                                <hr>
+                                <h5 class="fw-semibold">Full description</h5>
+                                @if (filled($product->description))
+                                    <div>{!! $product->description !!}</div>
+                                @else
+                                    <p class="text-muted mb-0">No product description available.</p>
+                                @endif
                             </div>
                             <div class="tab-pane pull-x fs-sm" id="ecom-product-reviews" role="tabpanel"
                                 aria-labelledby="ecom-product-reviews-tab" tabindex="0">
                                 <div class="block block-rounded bg-body-light">
-                                    <div class="block-content text-center">
-                                        <p class="text-warning mb-2">
-                                            <i class="fa fa-star fa-2x"></i>
-                                            <i class="fa fa-star fa-2x"></i>
-                                            <i class="fa fa-star fa-2x"></i>
-                                            <i class="fa fa-star fa-2x"></i>
-                                            <i class="fa fa-star fa-2x"></i>
-                                        </p>
-                                        <p>
-                                            <strong>5.0</strong>/5.0 out of <strong>5</strong> Ratings
-                                        </p>
+                                    <div class="block-content d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                        <div>
+                                            <div class="text-warning fs-4" aria-label="Average rating {{ number_format($averageRating, 1) }} out of 5">
+                                                @for ($star = 1; $star <= 5; $star++)
+                                                    <i class="{{ $star <= round($averageRating) ? 'fa fa-star' : 'far fa-star' }}"></i>
+                                                @endfor
+                                            </div>
+                                            <p class="mb-0">
+                                                <strong>{{ number_format($averageRating, 1) }}</strong> / 5
+                                                <span class="text-muted">from {{ $reviewCount }} {{ \Illuminate\Support\Str::plural('review', $reviewCount) }}</span>
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar11.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <span class="text-warning">
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                        </span>
-                                        <a class="fw-semibold" href="javascript:void(0)">Ralph Murray</a>
-                                        <p class="my-1">Awesome Quality!</p>
-                                        <span class="text-muted"><em>2 hours ago</em></span>
+                                @forelse ($reviews as $review)
+                                    @php
+                                        $reviewerName = $review->customer_name ?: ($review->customer?->name ?: 'Customer');
+                                    @endphp
+                                    <article class="d-flex gap-3 border-bottom py-3">
+                                        @if ($review->image)
+                                            <a class="flex-shrink-0 img-link img-lightbox"
+                                                href="{{ asset($review->image) }}">
+                                                <img src="{{ asset($review->image) }}" alt="Review image"
+                                                    class="rounded" width="64" height="64"
+                                                    style="object-fit: cover;">
+                                            </a>
+                                        @else
+                                            <div class="flex-shrink-0 img-avatar bg-body text-center fw-semibold">
+                                                {{ mb_strtoupper(mb_substr($reviewerName, 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div class="flex-grow-1 min-width-0">
+                                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                                <strong>{{ $reviewerName }}</strong>
+                                                <span class="badge {{ $review->status ? 'bg-success' : 'bg-warning text-dark' }}">
+                                                    {{ $review->status ? 'Approved' : 'Pending' }}
+                                                </span>
+                                            </div>
+                                            <div class="text-warning my-1" aria-label="{{ $review->rating }} out of 5 stars">
+                                                @for ($star = 1; $star <= 5; $star++)
+                                                    <i class="{{ $star <= $review->rating ? 'fa fa-star' : 'far fa-star' }}"></i>
+                                                @endfor
+                                            </div>
+                                            <p class="mb-1 text-break">{{ $review->review }}</p>
+                                            <small class="text-muted">
+                                                {{ ucfirst($review->source ?: 'website') }} · {{ $review->created_at?->format('M d, Y') }}
+                                            </small>
+                                        </div>
+                                    </article>
+                                @empty
+                                    <p class="py-4 text-center text-muted mb-0">No reviews have been submitted for this product.</p>
+                                @endforelse
+                                @if ($reviews->hasPages())
+                                    <div class="pt-3">
+                                        {{ $reviews->fragment('ecom-product-reviews')->links() }}
                                     </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar1.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <span class="text-warning">
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                        </span>
-                                        <a class="fw-semibold" href="javascript:void(0)">Judy Ford</a>
-                                        <p class="my-1">So cool badges!</p>
-                                        <span class="text-muted"><em>5 hours ago</em></span>
-                                    </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar9.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <span class="text-warning">
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                        </span>
-                                        <a class="fw-semibold" href="javascript:void(0)">Brian Cruz</a>
-                                        <p class="my-1">They look great, thank you!</p>
-                                        <span class="text-muted"><em>15 hours ago</em></span>
-                                    </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar12.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <span class="text-warning">
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                        </span>
-                                        <a class="fw-semibold" href="javascript:void(0)">Albert Ray</a>
-                                        <p class="my-1">Badges for life!</p>
-                                        <span class="text-muted"><em>20 hours ago</em></span>
-                                    </div>
-                                </div>
-                                <div class="d-flex push">
-                                    <a class="flex-shrink-0 me-3" href="javascript:void(0)">
-                                        <img class="img-avatar img-avatar32"
-                                            src="{{ asset('assets') }}/media/avatars/avatar7.jpg" alt="">
-                                    </a>
-                                    <div class="flex-grow-1">
-                                        <span class="text-warning">
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                            <i class="fa fa-star"></i>
-                                        </span>
-                                        <a class="fw-semibold" href="javascript:void(0)">Marie Duncan</a>
-                                        <p class="my-1">So good, keep it up!</p>
-                                        <span class="text-muted"><em>22 hours ago</em></span>
-                                    </div>
-                                </div>
+                                @endif
                             </div>
                         </div>
                     </div>
