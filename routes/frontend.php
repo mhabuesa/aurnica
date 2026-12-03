@@ -58,6 +58,8 @@ Route::controller(ProductController::class)->group(function () {
     Route::get('/supperDeals', 'supperDeals')->name('supper.deals');
     Route::get('/searchProduct', 'search_product')->name('search.product');
     Route::get('/searchProduct/ajax', 'search_product_ajax')->name('search.product.ajax');
+
+    Route::get('/{data}', 'shopByConcern')->name('shopByConcern');
 });
 
 Route::controller(CartController::class)->group(function () {

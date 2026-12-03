@@ -73,4 +73,18 @@ class Product extends Model
 
         return $query->addSelect(['reviews_count' => $reviewCount]);
     }
+
+    public static function skinTypeGroups()
+    {
+        $normalizedSkinType = "LOWER(REPLACE(TRIM(skin_type), ' ', '_'))";
+
+        return static::query()
+            ->where('status', 'active')
+            ->whereNotNull('skin_type')
+            ->whereRaw("TRIM(skin_type) <> ''")
+            ->selectRaw("$normalizedSkinType as slug, MIN(TRIM(skin_type)) as name, COUNT(*) as products_count")
+            ->groupByRaw($normalizedSkinType)
+            ->orderBy('name')
+            ->get();
+    }
 }

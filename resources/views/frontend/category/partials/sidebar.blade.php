@@ -17,6 +17,12 @@
         <div class="border-bottom border-color-1 mb-5">
             <h3 class="section-title section-title__sm mb-0 pb-2 font-size-18">Filters</h3>
         </div>
+        @if (!empty($catalogMode))
+            <button type="button" class="btn btn-sm btn-outline-secondary mb-4"
+                data-reset-catalog-filters>
+                Reset filters
+            </button>
+        @endif
 
         <div class="border-bottom pb-4 mb-4">
             <h4 class="font-size-14 mb-3 font-weight-bold">Categories</h4>
@@ -25,70 +31,125 @@
                 $activeCategoryId = isset($category) ? $category->id : null;
                 $activeSubcategoryId = isset($subcategory) ? $subcategory->id : null;
                 $activeSubsubcategoryId = isset($subsubcategory) ? $subsubcategory->id : null;
+                $selectedCategoryIds = $filters['category_ids'] ?? [];
+                $selectedSubcategoryIds = $filters['subcategory_ids'] ?? [];
+                $selectedSubsubcategoryIds = $filters['subsubcategory_ids'] ?? [];
             @endphp
 
             <ul class="list-unstyled category-tree mb-0">
                 @foreach ($categories as $categoryItem)
                     @php
-                        $categoryIsActive = $activeCategoryId == $categoryItem->id;
+                        $categoryIsActive = $activeCategoryId == $categoryItem->id
+                            || in_array((int) $categoryItem->id, $selectedCategoryIds, true);
                         $categoryHasSubcategories = $categoryItem->subcategories->isNotEmpty();
+                        $categoryHasSelectedSubcategory = $categoryItem->subcategories->contains(function ($item) use ($selectedSubcategoryIds, $selectedSubsubcategoryIds, $activeSubcategoryId, $activeSubsubcategoryId) {
+                            return in_array((int) $item->id, $selectedSubcategoryIds, true)
+                                || $activeSubcategoryId == $item->id
+                                || $item->subsubcategories->contains(function ($child) use ($selectedSubsubcategoryIds, $activeSubsubcategoryId) {
+                                    return in_array((int) $child->id, $selectedSubsubcategoryIds, true)
+                                        || $activeSubsubcategoryId == $child->id;
+                                });
+                        });
+                        $categoryIsExpanded = $categoryIsActive || $categoryHasSelectedSubcategory;
                     @endphp
                     <li class="category-tree__item mb-2">
                         <div class="category-tree__row">
-                            <a href="{{ route('category', $categoryItem->slug) }}"
-                                class="category-tree__link text-gray-90 hover-on-primary {{ $categoryIsActive ? 'active' : '' }}">
-                                {{ $categoryItem->name }}
-                                <span class="text-gray-25 font-size-12 font-weight-normal">
-                                    ({{ $categoryItem->products_count }})
-                                </span>
-                            </a>
+                            @if (!empty($catalogMode))
+                                <label class="category-tree__link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                    <input type="checkbox" data-catalog-filter="category_ids"
+                                        value="{{ $categoryItem->id }}"
+                                        @checked(in_array((int) $categoryItem->id, $selectedCategoryIds, true))>
+                                    {{ $categoryItem->name }}
+                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                        ({{ $categoryItem->products_count }})
+                                    </span>
+                                </label>
+                            @else
+                                <a href="{{ route('category', $categoryItem->slug) }}"
+                                    class="category-tree__link text-gray-90 hover-on-primary {{ $categoryIsActive ? 'active' : '' }}">
+                                    {{ $categoryItem->name }}
+                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                        ({{ $categoryItem->products_count }})
+                                    </span>
+                                </a>
+                            @endif
                             @if ($categoryHasSubcategories)
                                 <button type="button" class="category-tree__toggle" data-toggle="collapse"
                                     data-target="#category-subcategories-{{ $categoryItem->id }}"
                                     aria-controls="category-subcategories-{{ $categoryItem->id }}"
-                                    aria-expanded="{{ $categoryIsActive ? 'true' : 'false' }}"
+                                    aria-expanded="{{ $categoryIsExpanded ? 'true' : 'false' }}"
                                     aria-label="Toggle {{ $categoryItem->name }} subcategories"></button>
                             @endif
                         </div>
 
                         @if ($categoryHasSubcategories)
                             <ul id="category-subcategories-{{ $categoryItem->id }}"
-                                class="collapse list-unstyled category-tree__children {{ $categoryIsActive ? 'show' : '' }}">
+                                class="collapse list-unstyled category-tree__children {{ $categoryIsExpanded ? 'show' : '' }}">
                                 @foreach ($categoryItem->subcategories as $subcategoryItem)
                                     @php
-                                        $subcategoryIsActive = $activeSubcategoryId == $subcategoryItem->id;
+                                        $subcategoryIsActive = $activeSubcategoryId == $subcategoryItem->id
+                                            || in_array((int) $subcategoryItem->id, $selectedSubcategoryIds, true);
                                         $subcategoryHasChildren = $subcategoryItem->subsubcategories->isNotEmpty();
+                                        $subcategoryHasSelectedChild = $subcategoryItem->subsubcategories->contains(function ($item) use ($selectedSubsubcategoryIds, $activeSubsubcategoryId) {
+                                            return in_array((int) $item->id, $selectedSubsubcategoryIds, true)
+                                                || $activeSubsubcategoryId == $item->id;
+                                        });
+                                        $subcategoryIsExpanded = $subcategoryIsActive || $subcategoryHasSelectedChild;
                                     @endphp
                                     <li class="category-tree__item mb-1">
                                         <div class="category-tree__row">
-                                            <a href="{{ route('subcategory', $subcategoryItem->slug) }}"
-                                                class="category-tree__link text-gray-90 hover-on-primary {{ $subcategoryIsActive ? 'active' : '' }}">
-                                                {{ $subcategoryItem->name }}
-                                                <span class="text-gray-25 font-size-12 font-weight-normal">
-                                                    ({{ $subcategoryItem->products_count ?? 0 }})
-                                                </span>
-                                            </a>
+                                            @if (!empty($catalogMode))
+                                                <label class="category-tree__link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                                    <input type="checkbox" data-catalog-filter="subcategory_ids"
+                                                        value="{{ $subcategoryItem->id }}"
+                                                        @checked(in_array((int) $subcategoryItem->id, $selectedSubcategoryIds, true))>
+                                                    {{ $subcategoryItem->name }}
+                                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                        ({{ $subcategoryItem->products_count ?? 0 }})
+                                                    </span>
+                                                </label>
+                                            @else
+                                                <a href="{{ route('subcategory', $subcategoryItem->slug) }}"
+                                                    class="category-tree__link text-gray-90 hover-on-primary {{ $subcategoryIsActive ? 'active' : '' }}">
+                                                    {{ $subcategoryItem->name }}
+                                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                        ({{ $subcategoryItem->products_count ?? 0 }})
+                                                    </span>
+                                                </a>
+                                            @endif
                                             @if ($subcategoryHasChildren)
                                                 <button type="button" class="category-tree__toggle" data-toggle="collapse"
                                                     data-target="#subcategory-subcategories-{{ $subcategoryItem->id }}"
                                                     aria-controls="subcategory-subcategories-{{ $subcategoryItem->id }}"
-                                                    aria-expanded="{{ $subcategoryIsActive ? 'true' : 'false' }}"
+                                                    aria-expanded="{{ $subcategoryIsExpanded ? 'true' : 'false' }}"
                                                     aria-label="Toggle {{ $subcategoryItem->name }} sub-subcategories"></button>
                                             @endif
                                         </div>
 
                                         @if ($subcategoryHasChildren)
                                             <ul id="subcategory-subcategories-{{ $subcategoryItem->id }}"
-                                                class="collapse list-unstyled category-tree__children {{ $subcategoryIsActive ? 'show' : '' }}">
+                                                class="collapse list-unstyled category-tree__children {{ $subcategoryIsExpanded ? 'show' : '' }}">
                                                 @foreach ($subcategoryItem->subsubcategories as $subsubcategoryItem)
                                                     <li class="category-tree__item mb-1">
-                                                        <a href="{{ route('subsubcategory', $subsubcategoryItem->slug) }}"
-                                                            class="category-tree__link text-gray-90 hover-on-primary {{ $activeSubsubcategoryId == $subsubcategoryItem->id ? 'active' : '' }}">
-                                                            {{ $subsubcategoryItem->name }}
-                                                            <span class="text-gray-25 font-size-12 font-weight-normal">
-                                                                ({{ $subsubcategoryItem->products_count ?? 0 }})
-                                                            </span>
-                                                        </a>
+                                                        @if (!empty($catalogMode))
+                                                            <label class="category-tree__link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                                                <input type="checkbox" data-catalog-filter="subsubcategory_ids"
+                                                                    value="{{ $subsubcategoryItem->id }}"
+                                                                    @checked(in_array((int) $subsubcategoryItem->id, $selectedSubsubcategoryIds, true))>
+                                                                {{ $subsubcategoryItem->name }}
+                                                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                                    ({{ $subsubcategoryItem->products_count ?? 0 }})
+                                                                </span>
+                                                            </label>
+                                                        @else
+                                                            <a href="{{ route('subsubcategory', $subsubcategoryItem->slug) }}"
+                                                                class="category-tree__link text-gray-90 hover-on-primary {{ $activeSubsubcategoryId == $subsubcategoryItem->id ? 'active' : '' }}">
+                                                                {{ $subsubcategoryItem->name }}
+                                                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                                                    ({{ $subsubcategoryItem->products_count ?? 0 }})
+                                                                </span>
+                                                            </a>
+                                                        @endif
                                                     </li>
                                                 @endforeach
                                             </ul>
@@ -102,22 +163,105 @@
             </ul>
         </div>
 
+        @if (isset($concerns) && $concerns->isNotEmpty())
+            <div class="border-bottom pb-4 mb-4">
+                <h4 class="font-size-14 mb-3 font-weight-bold">Skin Type</h4>
+                @foreach ($concerns as $concern)
+                    @php
+                        $concernIsActive = isset($activeConcern) && $activeConcern->slug === $concern->slug;
+                        $selectedSkinTypes = $filters['skin_types'] ?? [];
+                    @endphp
+                    <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
+                        @if (!empty($catalogMode))
+                            <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                <input type="checkbox" data-catalog-filter="skin_types"
+                                    value="{{ $concern->slug }}"
+                                    @checked(in_array($concern->slug, $selectedSkinTypes, true))>
+                                {{ $concern->name }}
+                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                    ({{ number_format($concern->products_count) }})
+                                </span>
+                            </label>
+                        @else
+                            <a href="{{ route('shopByConcern', ['data' => $concern->slug]) }}"
+                                class="brand-filter-link text-gray-90 hover-on-primary {{ $concernIsActive ? 'active' : '' }}"
+                                @if ($concernIsActive) aria-current="page" @endif>
+                                {{ $concern->name }}
+                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                    ({{ number_format($concern->products_count) }})
+                                </span>
+                            </a>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if (isset($beautyOrigins) && $beautyOrigins->isNotEmpty())
+            @php
+                $selectedBeautyOrigins = $filters['origin_beauty'] ?? [];
+            @endphp
+            <div class="border-bottom pb-4 mb-4">
+                <h4 class="font-size-14 mb-3 font-weight-bold">Beauty Origin</h4>
+                @foreach ($beautyOrigins as $origin)
+                    <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
+                        @if (!empty($catalogMode))
+                            <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                <input type="checkbox" data-catalog-filter="origin_beauty"
+                                    value="{{ $origin['value'] }}"
+                                    @checked(in_array($origin['value'], $selectedBeautyOrigins, true))>
+                                {{ $origin['name'] }}
+                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                    ({{ number_format($origin['products_count']) }})
+                                </span>
+                            </label>
+                        @else
+                            <a href="{{ route('products', ['origin_beauty' => [$origin['value']]]) }}"
+                                class="brand-filter-link text-gray-90 hover-on-primary">
+                                {{ $origin['name'] }}
+                                <span class="text-gray-25 font-size-12 font-weight-normal">
+                                    ({{ number_format($origin['products_count']) }})
+                                </span>
+                            </a>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <div class="border-bottom pb-4 mb-4">
             <h4 class="font-size-14 mb-3 font-weight-bold">Brands</h4>
             @php
                 $activeBrandId = isset($brand) ? $brand->id : null;
+                $selectedBrandIds = $filters['brand_ids'] ?? [];
+                $hiddenBrandSelected = $brands->skip(7)->contains(function ($item) use ($selectedBrandIds) {
+                    return in_array((int) $item->id, $selectedBrandIds, true);
+                }) || $brands->skip(7)->contains(function ($item) use ($activeBrandId) {
+                    return $activeBrandId == $item->id;
+                });
             @endphp
 
             <!-- First 5 Brands -->
             @foreach ($brands->take(7) as $brandItem)
                 <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
-                    <a href="{{ route('brand', $brandItem->slug) }}"
-                        class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                    @if (!empty($catalogMode))
+                        <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0">
+                            <input type="checkbox" data-catalog-filter="brand_ids" value="{{ $brandItem->id }}"
+                                @checked(in_array((int) $brandItem->id, $selectedBrandIds, true))>
                             {{ $brandItem->name }}
                             <span class="text-gray-25 font-size-12 font-weight-normal">
                                 ({{ $brandItem->products_count }})
                             </span>
-                    </a>
+                        </label>
+                    @else
+                        <a href="{{ route('brand', $brandItem->slug) }}"
+                            class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                            {{ $brandItem->name }}
+                            <span class="text-gray-25 font-size-12 font-weight-normal">
+                                ({{ $brandItem->products_count }})
+                            </span>
+                        </a>
+                    @endif
                 </div>
             @endforeach
             <!-- End First 5 Brands -->
@@ -126,17 +270,28 @@
             @if ($brands->count() > 7)
 
                 <!-- Remaining Brands -->
-                <div class="collapse" id="collapseBrand">
+                <div class="collapse {{ $hiddenBrandSelected ? 'show' : '' }}" id="collapseBrand">
 
                     @foreach ($brands->skip(7) as $brandItem)
                         <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
-                            <a href="{{ route('brand', $brandItem->slug) }}"
-                                class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                            @if (!empty($catalogMode))
+                                <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0">
+                                    <input type="checkbox" data-catalog-filter="brand_ids" value="{{ $brandItem->id }}"
+                                        @checked(in_array((int) $brandItem->id, $selectedBrandIds, true))>
                                     {{ $brandItem->name }}
                                     <span class="text-gray-25 font-size-12 font-weight-normal">
                                         ({{ $brandItem->products_count }})
                                     </span>
-                            </a>
+                                </label>
+                            @else
+                                <a href="{{ route('brand', $brandItem->slug) }}"
+                                    class="brand-filter-link text-gray-90 hover-on-primary {{ $activeBrandId == $brandItem->id ? 'active' : '' }}">
+                                    {{ $brandItem->name }}
+                                    <span class="text-gray-25 font-size-12 font-weight-normal">
+                                        ({{ $brandItem->products_count }})
+                                    </span>
+                                </a>
+                            @endif
                         </div>
                     @endforeach
 
@@ -165,11 +320,17 @@
             @php
                 $priceRangeMax = max(
                     (float) ($priceMax ?? 10000),
-                    (float) request('max_price', $priceMax ?? 10000),
+                    (float) ($filters['max_price'] ?? request('max_price', $priceMax ?? 10000)),
                     1000,
                 );
-                $selectedMinPrice = request('min_price', 0);
-                $selectedMaxPrice = request('max_price', $priceRangeMax);
+                $selectedMinPrice = !empty($catalogMode)
+                    ? ($filters['min_price'] ?? 0)
+                    : request('min_price', 0);
+                $selectedMaxPrice = !empty($catalogMode)
+                    ? ($filters['max_price'] ?? $priceRangeMax)
+                    : request('max_price', $priceRangeMax);
+                $priceFilterIsActive = !empty($catalogMode)
+                    && ($filters['min_price'] !== null || $filters['max_price'] !== null);
             @endphp
             <section class="category-price-filter" aria-labelledby="category-price-filter-title">
                 <div class="category-price-filter__heading">
@@ -182,8 +343,10 @@
                     </div>
                 </div>
 
-                <form method="get" action="{{ request()->url() }}" class="category-price-filter__form">
-                    @if (request()->filled('sort'))
+                <form method="get" action="{{ !empty($catalogMode) ? route('products') : request()->url() }}"
+                    class="category-price-filter__form"
+                    @if (!empty($catalogMode)) data-catalog-price-filter data-price-active="{{ $priceFilterIsActive ? '1' : '0' }}" @endif>
+                    @if (empty($catalogMode) && request()->filled('sort'))
                         <input type="hidden" name="sort" value="{{ request('sort') }}">
                     @endif
                     <input type="hidden" name="min_price" value="{{ $selectedMinPrice }}">
@@ -213,10 +376,12 @@
                     </div>
 
                     <div class="category-price-filter__actions">
-                        <button type="submit" class="category-price-filter__apply">
+                        <button type="{{ !empty($catalogMode) ? 'button' : 'submit' }}"
+                            class="category-price-filter__apply"
+                            @if (!empty($catalogMode)) data-apply-catalog-price @endif>
                             Apply filter
                         </button>
-                        @if (request()->filled('min_price') || request()->filled('max_price'))
+                        @if (empty($catalogMode) && (request()->filled('min_price') || request()->filled('max_price')))
                             <a class="category-price-filter__reset" href="{{ request()->url() }}">Reset</a>
                         @endif
                     </div>

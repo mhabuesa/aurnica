@@ -67,47 +67,29 @@ class ProductController extends Controller
 
     public function products(Request $request)
     {
+        $filters = $this->catalogFilters($request);
         $query = Product::where('status', 'active')
             ->withReviewCount();
 
-        $this->applyPriceFilter($query, $request);
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
 
-        switch ($request->query('sort')) {
-            case 'low':
-                $query->orderBy('price', 'asc');
-                break;
-            case 'high':
-                $query->orderBy('price', 'desc');
-                break;
-            case 'aToz':
-                $query->orderBy('name', 'asc');
-                break;
-            case 'zToa':
-                $query->orderBy('name', 'desc');
-                break;
-            case 'pop':
-                $query->withCount('orderDetails')
-                    ->orderBy('order_details_count', 'desc');
-                break;
-            default:
-                $query->latest();
-                break;
-        }
+        $products = $query->paginate(20);
+        $title = $filters['q'] !== ''
+            ? 'Search results for: ' . $filters['q']
+            : 'Shop';
+        $breadcrumbs = [['label' => 'Home', 'url' => route('index')]];
+        $breadcrumbs[] = $filters['q'] !== ''
+            ? ['label' => 'Search results']
+            : ['label' => 'Shop'];
 
-        $products = $query->orderBy('id', 'desc')->paginate(20);
-        if ($request->ajax()) {
-            return $this->productPageResponse($products);
-        }
-
-        $banner = Banner::where('type', 'product_banner')->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
-        return view('frontend.product.all_products', compact(
-            'categories',
-            'brands',
-            'priceMax',
-            'banner',
-            'products'
-        ));
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $title,
+            $breadcrumbs
+        );
     }
 
     public function ajaxProducts(Request $request)
@@ -201,13 +183,14 @@ class ProductController extends Controller
     public function category_products(Request $request, $slug)
     {
         $category = Category::where('slug', $slug)->firstOrFail();
-        $query = Product::where('category_id', $category->id)
+        $filters = $this->catalogFilters($request, [
+            'category_ids' => [(int) $category->id],
+        ]);
+        $query = Product::where('status', 'active')
             ->withReviewCount();
-        $this->applyPriceFilter($query, $request);
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
         $products = $query->paginate(20);
-        if ($request->ajax()) {
-            return $this->productPageResponse($products);
-        }
 
         $category->load(['subcategories' => function ($query) {
             $query->where('status', 1)
@@ -220,28 +203,31 @@ class ProductController extends Controller
                         ->limit(1),
                 ]);
         }]);
-        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
-        return view('frontend.category.category_product', compact(
-            'category',
-            'banner',
-            'products',
-            'categories',
-            'brands',
-            'priceMax'
-        ));
+
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $category->name,
+            [['label' => 'Home', 'url' => route('index')], ['label' => $category->name]],
+            ['category' => $category],
+            $category->subcategories,
+            'subcategory'
+        );
     }
 
     public function subcategory_products(Request $request, $slug)
     {
         $subcategory = Subcategory::with('category')->where('slug', $slug)->firstOrFail();
-        $query = Product::where('subcategory_id', $subcategory->id)
+        $filters = $this->catalogFilters($request, [
+            'category_ids' => [(int) $subcategory->category_id],
+            'subcategory_ids' => [(int) $subcategory->id],
+        ]);
+        $query = Product::where('status', 'active')
             ->withReviewCount();
-        $this->applyPriceFilter($query, $request);
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
         $products = $query->paginate(20);
-        if ($request->ajax()) {
-            return $this->productPageResponse($products);
-        }
 
         $subcategory->load(['subsubcategories' => function ($query) {
             $query->where('status', 1)
@@ -255,45 +241,98 @@ class ProductController extends Controller
                 ]);
         }]);
         $category = $subcategory->category;
-        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
-        return view('frontend.subcategory.subcategory_product', compact(
-            'category',
-            'subcategory',
-            'banner',
-            'products',
-            'categories',
-            'brands',
-            'priceMax'
-        ));
+
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $subcategory->name,
+            [
+                ['label' => 'Home', 'url' => route('index')],
+                ['label' => $category->name, 'url' => route('category', $category->slug)],
+                ['label' => $subcategory->name],
+            ],
+            ['category' => $category, 'subcategory' => $subcategory],
+            $subcategory->subsubcategories,
+            'subsubcategory'
+        );
     }
 
     public function subsubcategory_products(Request $request, $slug)
     {
         $subsubcategory = Subsubcategory::where('slug', $slug)->firstOrFail();
-        $query = Product::where('subsubcategory_id', $subsubcategory->id)
-            ->withReviewCount();
-        $this->applyPriceFilter($query, $request);
-        $products = $query->paginate(20);
-        if ($request->ajax()) {
-            return $this->productPageResponse($products);
-        }
-
         $subsubcategory->load('subcategory.category');
         $subcategory = $subsubcategory->subcategory;
         $category = $subcategory->category;
-        $banner = Banner::where('type', 'product_banner')->where('status', 1)->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
-        return view('frontend.subcategory.subcategory_product', compact(
-            'category',
-            'subcategory',
-            'subsubcategory',
-            'banner',
-            'products',
-            'categories',
-            'brands',
-            'priceMax'
-        ));
+        $filters = $this->catalogFilters($request, [
+            'category_ids' => [(int) $category->id],
+            'subcategory_ids' => [(int) $subcategory->id],
+            'subsubcategory_ids' => [(int) $subsubcategory->id],
+        ]);
+        $query = Product::where('status', 'active')
+            ->withReviewCount();
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
+        $products = $query->paginate(20);
+
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $subsubcategory->name,
+            [
+                ['label' => 'Home', 'url' => route('index')],
+                ['label' => $category->name, 'url' => route('category', $category->slug)],
+                ['label' => $subcategory->name, 'url' => route('subcategory', $subcategory->slug)],
+                ['label' => $subsubcategory->name],
+            ],
+            [
+                'category' => $category,
+                'subcategory' => $subcategory,
+                'subsubcategory' => $subsubcategory,
+            ]
+        );
+    }
+
+    public function shopByConcern(Request $request, $data)
+    {
+        $data = strtolower($data);
+        abort_unless(preg_match('/^[a-z0-9]+(?:_[a-z0-9]+)*$/', $data) === 1, 404);
+
+        $sidebarData = null;
+        $activeConcern = null;
+        if (!$request->ajax()) {
+            $sidebarData = $this->categorySidebarData();
+            $activeConcern = $sidebarData['concerns']->firstWhere('slug', $data);
+
+            abort_unless($activeConcern, 404);
+        }
+
+        $filters = $this->catalogFilters($request, [
+            'skin_types' => [$data],
+        ]);
+        $query = Product::where('status', 'active')
+            ->withReviewCount();
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
+        $products = $query->paginate(20);
+
+        $concernName = $activeConcern->name ?? ucwords(str_replace('_', ' ', $data));
+
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $concernName,
+            [
+                ['label' => 'Home', 'url' => route('index')],
+                ['label' => $concernName],
+            ],
+            ['activeConcern' => $activeConcern],
+            null,
+            null,
+            $sidebarData
+        );
     }
 
 
@@ -307,24 +346,23 @@ class ProductController extends Controller
     public function brand_product(Request $request, $slug)
     {
         $brand = Brand::where('slug', $slug)->firstOrFail();
-        $query = Product::where('brand_id', $brand->id)
+        $filters = $this->catalogFilters($request, [
+            'brand_ids' => [(int) $brand->id],
+        ]);
+        $query = Product::where('status', 'active')
             ->withReviewCount();
-        $this->applyPriceFilter($query, $request);
+        $this->applyCatalogFilters($query, $filters);
+        $this->applyCatalogSort($query, $filters['sort']);
         $products = $query->paginate(20);
-        if ($request->ajax()) {
-            return $this->productPageResponse($products);
-        }
 
-        $banner = Banner::where('type', 'product_banner')->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
-        return view('frontend.brand.brand_product', compact(
-            'brand',
-            'banner',
-            'products',
-            'categories',
-            'brands',
-            'priceMax'
-        ));
+        return $this->catalogPage(
+            $request,
+            $products,
+            $filters,
+            $brand->name,
+            [['label' => 'Home', 'url' => route('index')], ['label' => $brand->name]],
+            ['brand' => $brand]
+        );
     }
 
     public function navMenuProducts(Request $request, $slug)
@@ -369,7 +407,7 @@ class ProductController extends Controller
         $banner = Banner::where('type', 'product_banner')
             ->where('status', 1)
             ->first();
-        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax] = $this->categorySidebarData();
+        ['categories' => $categories, 'brands' => $brands, 'priceMax' => $priceMax, 'concerns' => $concerns] = $this->categorySidebarData();
 
         return view('frontend.navmenu.navmenu_product', compact(
             'navMenu',
@@ -377,7 +415,8 @@ class ProductController extends Controller
             'products',
             'categories',
             'brands',
-            'priceMax'
+            'priceMax',
+            'concerns'
         ));
     }
 
@@ -408,41 +447,47 @@ class ProductController extends Controller
 
     public function search_product_ajax(Request $request)
     {
-        $query = $request->search;
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $searchTerm = trim($validated['q'] ?? $validated['search'] ?? '');
 
-        $products = Product::where('name', 'LIKE', "%{$query}%")
-            ->latest()
-            ->take(5)
-            ->get();
+        if (mb_strlen($searchTerm) < 2) {
+            return response()->json(['products' => []]);
+        }
 
-        return response()->json($products);
+        $products = Product::query()
+            ->where('status', 'active')
+            ->where('name', 'LIKE', "%{$searchTerm}%")
+            ->orderBy('name')
+            ->limit(8)
+            ->get(['name', 'slug', 'image']);
+
+        return response()->json([
+            'products' => $products->map(function (Product $product) {
+                return [
+                    'name' => $product->name,
+                    'url' => route('product', $product->slug),
+                    'image' => $product->image ? asset($product->image) : null,
+                ];
+            }),
+        ]);
     }
 
     public function search_product(Request $request)
     {
-        $query = $request->q;
-        $products = Product::where('name', 'LIKE', "%{$query}%")
-            ->latest()
-            ->paginate(21);
-        $banner = Banner::where('type', 'product_banner')->first();
-        return view('frontend.search.search_page', compact('products', 'banner'));
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $searchTerm = trim($validated['q'] ?? '');
+
+        if ($searchTerm === '') {
+            return redirect()->route('products');
+        }
+
+        return redirect()->route('products', ['q' => $searchTerm]);
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     private function recentlyViewed($productId)
@@ -506,12 +551,191 @@ class ProductController extends Controller
             ->withCount('products')
             ->get(['id', 'name']);
 
+        $concerns = Product::skinTypeGroups();
+        $originBeautyCounts = Product::query()
+            ->where('status', 'active')
+            ->whereIn('origin_beauty', ['j-beauty', 'k-beauty'])
+            ->selectRaw('origin_beauty, COUNT(*) as products_count')
+            ->groupBy('origin_beauty')
+            ->pluck('products_count', 'origin_beauty');
+        $beautyOrigins = collect([
+            ['value' => 'j-beauty', 'name' => 'J-Beauty'],
+            ['value' => 'k-beauty', 'name' => 'K-Beauty'],
+        ])->map(function (array $origin) use ($originBeautyCounts) {
+            $origin['products_count'] = (int) $originBeautyCounts->get($origin['value'], 0);
+
+            return $origin;
+        });
+
         $priceMax = max(
             1000,
             (int) ceil((float) Product::max('price') / 1000) * 1000
         );
 
-        return compact('categories', 'brands', 'priceMax');
+        return compact('categories', 'brands', 'priceMax', 'concerns', 'beautyOrigins');
+    }
+
+    private function catalogFilters(Request $request, array $defaults = []): array
+    {
+        $validated = $request->validate([
+            'category_ids' => ['sometimes', 'array', 'max:100'],
+            'category_ids.*' => ['integer', 'distinct'],
+            'subcategory_ids' => ['sometimes', 'array', 'max:100'],
+            'subcategory_ids.*' => ['integer', 'distinct'],
+            'subsubcategory_ids' => ['sometimes', 'array', 'max:100'],
+            'subsubcategory_ids.*' => ['integer', 'distinct'],
+            'brand_ids' => ['sometimes', 'array', 'max:100'],
+            'brand_ids.*' => ['integer', 'distinct'],
+            'skin_types' => ['sometimes', 'array', 'max:100'],
+            'skin_types.*' => ['string', 'max:100', 'regex:/^[a-z0-9]+(?:_[a-z0-9]+)*$/', 'distinct'],
+            'origin_beauty' => ['sometimes', 'array', 'max:2'],
+            'origin_beauty.*' => ['string', 'in:j-beauty,k-beauty', 'distinct'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'min_price' => ['nullable', 'numeric', 'min:0'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'sort' => ['nullable', 'in:low,high,aToz,zToa,pop'],
+        ]);
+
+        $filters = [
+            'category_ids' => array_map('intval', $validated['category_ids'] ?? []),
+            'subcategory_ids' => array_map('intval', $validated['subcategory_ids'] ?? []),
+            'subsubcategory_ids' => array_map('intval', $validated['subsubcategory_ids'] ?? []),
+            'brand_ids' => array_map('intval', $validated['brand_ids'] ?? []),
+            'skin_types' => $validated['skin_types'] ?? [],
+            'origin_beauty' => $validated['origin_beauty'] ?? [],
+            'q' => trim($validated['q'] ?? ''),
+            'min_price' => $validated['min_price'] ?? null,
+            'max_price' => $validated['max_price'] ?? null,
+            'sort' => $validated['sort'] ?? '',
+        ];
+
+        foreach (['category_ids', 'subcategory_ids', 'subsubcategory_ids', 'brand_ids', 'skin_types', 'origin_beauty'] as $key) {
+            if (!array_key_exists($key, $validated) && isset($defaults[$key])) {
+                $filters[$key] = $defaults[$key];
+            }
+        }
+
+        if (
+            $filters['min_price'] !== null
+            && $filters['max_price'] !== null
+            && (float) $filters['max_price'] < (float) $filters['min_price']
+        ) {
+            throw ValidationException::withMessages([
+                'max_price' => 'The maximum price must be greater than or equal to the minimum price.',
+            ]);
+        }
+
+        return $filters;
+    }
+
+    private function applyCatalogFilters(Builder $query, array $filters): void
+    {
+        if ($filters['q'] !== '') {
+            $query->where('name', 'LIKE', '%' . $filters['q'] . '%');
+        }
+
+        foreach ([
+            'category_ids' => 'category_id',
+            'subcategory_ids' => 'subcategory_id',
+            'subsubcategory_ids' => 'subsubcategory_id',
+            'brand_ids' => 'brand_id',
+        ] as $filter => $column) {
+            if (!empty($filters[$filter])) {
+                $query->whereIn($column, $filters[$filter]);
+            }
+        }
+
+        if (!empty($filters['skin_types'])) {
+            $query->where(function (Builder $skinTypeQuery) use ($filters) {
+                foreach ($filters['skin_types'] as $skinType) {
+                    $skinTypeQuery->orWhereRaw(
+                        "LOWER(REPLACE(TRIM(skin_type), ' ', '_')) = ?",
+                        [$skinType]
+                    );
+                }
+            });
+        }
+
+        if (!empty($filters['origin_beauty'])) {
+            $query->whereIn('origin_beauty', $filters['origin_beauty']);
+        }
+
+        if ($filters['min_price'] !== null) {
+            $query->where('price', '>=', $filters['min_price']);
+        }
+
+        if ($filters['max_price'] !== null) {
+            $query->where('price', '<=', $filters['max_price']);
+        }
+    }
+
+    private function applyCatalogSort(Builder $query, string $sort): void
+    {
+        switch ($sort) {
+            case 'low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'aToz':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'zToa':
+                $query->orderBy('name', 'desc');
+                break;
+            case 'pop':
+                $query->withCount('orderDetails')
+                    ->orderBy('order_details_count', 'desc');
+                break;
+            default:
+                $query->latest();
+                break;
+        }
+
+        $query->orderBy('id', 'desc');
+    }
+
+    private function catalogPage(
+        Request $request,
+        LengthAwarePaginator $products,
+        array $filters,
+        string $title,
+        array $breadcrumbs,
+        array $context = [],
+        $children = null,
+        ?string $childRouteName = null,
+        ?array $sidebarData = null
+    ) {
+        if ($request->ajax()) {
+            return $this->productPageResponse($products);
+        }
+
+        $sidebarData = $sidebarData ?? $this->categorySidebarData();
+        $banner = Banner::where('type', 'product_banner')
+            ->where('status', 1)
+            ->first();
+        $defaultTitle = $title;
+        if (
+            $filters['q'] !== ''
+            && !isset($context['category'])
+            && !isset($context['brand'])
+            && !isset($context['activeConcern'])
+        ) {
+            $defaultTitle = 'Shop';
+        }
+
+        return view('frontend.product.catalog', array_merge($sidebarData, [
+            'banner' => $banner,
+            'products' => $products,
+            'filters' => $filters,
+            'catalogMode' => true,
+            'title' => $title,
+            'defaultTitle' => $defaultTitle,
+            'breadcrumbs' => $breadcrumbs,
+            'children' => $children,
+            'childRouteName' => $childRouteName,
+        ], $context));
     }
 
     private function applyPriceFilter(Builder $query, Request $request): void

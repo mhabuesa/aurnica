@@ -1,5 +1,5 @@
 @extends('frontend.layouts.app')
-@section('title', 'Search Page')
+@section('title', 'Search results')
 @push('header_script')
     <style>
         .select-option-box {
@@ -55,7 +55,7 @@
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1"><a href="{{ route('index') }}">Home</a>
                         </li>
                         <li class="breadcrumb-item flex-shrink-0 flex-xl-shrink-1 active" aria-current="page">
-                            Search Page</li>
+                            Search results</li>
                     </ol>
                 </nav>
             </div>
@@ -68,7 +68,7 @@
         <div class="mb-8">
             <!-- Shop-control-bar Title -->
             <div class="flex-center-between mb-3">
-                <h3 class="font-size-25 mb-0">Search Page</h3>
+                <h3 class="font-size-25 mb-0">Search results for: {{ $searchTerm }}</h3>
             </div>
             <!-- End shop-control-bar Title -->
 
@@ -131,8 +131,7 @@
                                 <img src="{{ asset('frontend/assets/images/emptyBox.png') }}" alt="No Product Found"
                                     class="img-fluid mb-4" style="opacity: 0.6; max-height: 200px;">
                                 <h3 class="fw-bold text-dark">Oops! No Products Found</h3>
-                                <p class="text-muted">Sorry, we couldn't find any products matching your current
-                                    Search Input.</p>
+                                <p class="text-muted">Sorry, we couldn't find any products matching your search.</p>
                             </div>
                         </div>
                     @endforelse

@@ -40,12 +40,12 @@
                     <label class="form-label" for="skin_type">Skin type <span class="text-danger">*</span></label>
                         <select name="skin_type" id="skin_type" class="form-select" required>
                             <option value="">Select Skin Type</option>
-                            <option value="Anti Aging" {{ old('skin_type', $product->skin_type ?? '') == 'Anti Aging' ? 'selected' : '' }}>Anti Aging</option>
-                            <option value="Acne care" {{ old('skin_type', $product->skin_type ?? '') == 'Acne care' ? 'selected' : '' }}>Acne care</option>
-                            <option value="Oily Skin" {{ old('skin_type', $product->skin_type ?? '') == 'Oily Skin' ? 'selected' : '' }}>Oily Skin</option>
-                            <option value="Dry Skin" {{ old('skin_type', $product->skin_type ?? '') == 'Dry Skin' ? 'selected' : '' }}>Dry Skin</option>
-                            <option value="Melasma" {{ old('skin_type', $product->skin_type ?? '') == 'Melasma' ? 'selected' : '' }}>Melasma</option>
-                            <option value="Spot" {{ old('skin_type', $product->skin_type ?? '') == 'Spot' ? 'selected' : '' }}> Spot </option>
+                            <option value="anti_aging" {{ old('skin_type', $product->skin_type ?? '') == 'anti_aging' ? 'selected' : '' }}>Anti Aging</option>
+                            <option value="acne_care" {{ old('skin_type', $product->skin_type ?? '') == 'acne_care' ? 'selected' : '' }}>Acne care</option>
+                            <option value="oily_skin" {{ old('skin_type', $product->skin_type ?? '') == 'oily_skin' ? 'selected' : '' }}>Oily Skin</option>
+                            <option value="dry_skin" {{ old('skin_type', $product->skin_type ?? '') == 'dry_skin' ? 'selected' : '' }}>Dry Skin</option>
+                            <option value="melasma" {{ old('skin_type', $product->skin_type ?? '') == 'melasma' ? 'selected' : '' }}>Melasma</option>
+                            <option value="spot" {{ old('skin_type', $product->skin_type ?? '') == 'spot' ? 'selected' : '' }}> Spot </option>
                         </select>
                     @error('skin_type')
                         <small class="text-danger">{{ $message }}</small>

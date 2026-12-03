@@ -39,22 +39,29 @@
                     <!-- End Logo-offcanvas-menu -->
                     <!-- Search Bar -->
                     <div class="col d-none d-xl-block">
-                        <form class="js-focus-state" action="{{ route('search.product') }}" method="GET">
-                            <label class="sr-only" for="searchproduct">Search</label>
-                            <div class="input-group">
-                                <input type="text"
-                                    class="form-control py-2 pl-5 font-size-15 border-right-0 height-42 rounded-left-pill border-primary"
-                                    name="q" id="searchproduct-item" placeholder="Search for Products"
-                                    aria-label="Search for Products" aria-describedby="searchProduct1" required
-                                    value="{{ request()->input('q') }}">
-                                <div class="input-group-append">
-
-                                    <!-- End Select -->
-                                    <button class="btn btn-dark height-42 py-2 px-3 rounded-right-pill"
-                                        type="submit" id="searchProduct1">
-                                        <span class="ec ec-search font-size-20"></span>
-                                    </button>
+                        <form class="js-focus-state product-search-form" action="{{ route('products') }}"
+                            method="GET">
+                            <label class="sr-only" for="searchproduct-item">Search</label>
+                            <div class="product-search-field">
+                                <div class="input-group">
+                                    <input type="text"
+                                        class="form-control py-2 pl-5 font-size-15 border-right-0 height-42 rounded-left-pill border-primary"
+                                        name="q" id="searchproduct-item" placeholder="Search for Products"
+                                        aria-label="Search for Products" aria-describedby="searchProduct1"
+                                        aria-autocomplete="list" aria-controls="desktopProductSearchSuggestions"
+                                        aria-expanded="false" autocomplete="off" required
+                                        data-product-search-input data-suggestions-url="{{ route('search.product.ajax') }}"
+                                        value="{{ request()->input('q') }}">
+                                    <div class="input-group-append">
+                                        <button class="btn btn-dark height-42 py-2 px-3 rounded-right-pill"
+                                            type="submit" id="searchProduct1">
+                                            <span class="ec ec-search font-size-20"></span>
+                                        </button>
+                                    </div>
                                 </div>
+                                <div id="desktopProductSearchSuggestions"
+                                    class="product-search-suggestions" data-product-search-suggestions
+                                    role="listbox" aria-label="Product suggestions" hidden></div>
                             </div>
                         </form>
                     </div>
@@ -359,9 +366,17 @@
                                     @endforeach
 
                                     @foreach ($navMenus as $navMenu)
+                                        @php
+                                            $beautyOriginSlug = \Illuminate\Support\Str::slug($navMenu->name);
+                                            $beautyOriginSlug = in_array($beautyOriginSlug, ['j-beauty', 'k-beauty'], true)
+                                                ? $beautyOriginSlug
+                                                : null;
+                                        @endphp
                                         <li class="nav-item u-header__nav-item nav-category-item navMenu">
                                             <a class="nav-link u-header__nav-link"
-                                                href="{{ route('navmenu.products', $navMenu->slug) }}">
+                                                href="{{ $beautyOriginSlug
+                                                    ? route('products', ['origin_beauty' => [$beautyOriginSlug]])
+                                                    : route('navmenu.products', $navMenu->slug) }}">
                                                 @if ($navMenu->icon)
                                                     <img src="{{ asset($navMenu->icon) }}"
                                                         alt=""
