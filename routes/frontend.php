@@ -59,7 +59,9 @@ Route::controller(ProductController::class)->group(function () {
     Route::get('/searchProduct', 'search_product')->name('search.product');
     Route::get('/searchProduct/ajax', 'search_product_ajax')->name('search.product.ajax');
 
-    Route::get('/{data}', 'shopByConcern')->name('shopByConcern');
+    Route::get('/{data}', 'shopByConcern')
+        ->whereIn('data', ['anti_aging', 'acne_care', 'oily_skin', 'dry_skin', 'melasma', 'spot'])
+        ->name('shopByConcern');
 });
 
 Route::controller(CartController::class)->group(function () {
