@@ -196,7 +196,17 @@
         });
 
         //Settings Routes
+        Route::controller(SettingController::class)->group(function () {
+            Route::get('/free-shipping', 'free_shipping')->name('free-shipping')->middleware('permission:settings.view|settings.manage');
+            Route::get('/free-shipping/products/filter', 'filterProducts')->name('free-shipping.product.filter');
+            Route::post('/free-shipping/products/store', 'product_store')->name('free-shipping.product.store');
+            Route::post('/free-shipping/products/update', 'product_update')->name('free-shipping.product.update');
+            Route::DELETE('/free-shipping/products/delete/{id}', 'product_delete')->name('free-shipping.product.delete');
+        });
+
+        
         Route::controller(SettingController::class)->name('settings.')->prefix('settings')->group(function () {
+
             Route::get('/business', 'business')->name('business')->middleware('permission:settings.view|settings.manage');
             Route::post('/business/update', 'business_update')->name('business.update')->middleware('permission:settings.manage');
 

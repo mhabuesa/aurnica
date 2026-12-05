@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use App\Models\FreeShipping;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Services\CartService;
@@ -22,11 +23,19 @@ class CartController extends Controller
 
         $products = collect();
         $variations = collect();
+        $freeShippingProductIds = collect();
 
         if (!empty($cart)) {
 
             $productIds = collect($cart)->pluck('product_id')->unique();
             $variationIds = collect($cart)->pluck('variation_id')->filter()->unique();
+            $freeShippingProductIds = FreeShipping::whereIn('product_id', $productIds)
+                ->where(function ($q) {
+                    $q->whereNull('expire_date')
+                        ->orWhereDate('expire_date', '>=', now()->toDateString());
+                })
+                ->pluck('product_id')
+                ->map(fn ($productId) => (int) $productId);
 
             // products
             $products = Product::whereIn('id', $productIds)
@@ -47,7 +56,8 @@ class CartController extends Controller
             'cartProducts' => $products,
             'cartVariations' => $variations,
             'cartCount' => count($cart),
-            'districts' => $districts
+            'districts' => $districts,
+            'freeShippingProductIds' => $freeShippingProductIds,
         ]);
     }
 

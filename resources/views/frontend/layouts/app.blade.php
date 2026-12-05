@@ -172,9 +172,9 @@
     <a class="custom-scroll-top" href="#" id="scrollTopBtn">
         <svg class="progress-svg" width="50" height="50" viewBox="0 0 50 50">
             <!-- ভেতরের সলিড অরেঞ্জ গোল বৃত্ত -->
-            <circle cx="25" cy="25" r="20" fill="#DC3545"></circle>
+            <circle cx="25" cy="25" r="20" fill="#E5507F"></circle>
             <!-- চারপাশের প্রোগ্রেস রিং (যা স্ক্রোল করলে ফিল হবে) -->
-            <circle class="progress-ring__bar" cx="25" cy="25" r="23" fill="none" stroke="#DC3545"
+            <circle class="progress-ring__bar" cx="25" cy="25" r="23" fill="none" stroke="#E5507F"
                 stroke-width="3" stroke-dasharray="144.5" stroke-dashoffset="144.5"></circle>
         </svg>
         <!-- ওপরের দিকে যাওয়ার অ্যারো আইকন -->

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Jobs\OrderConfirmationJob;
 use App\Models\Customer;
+use App\Models\FreeShipping;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\Product;
@@ -28,6 +29,15 @@ class OrderController extends Controller
                 ->back()
                 ->with('error', 'Your cart is empty. Please add a product before placing an order.');
         }
+
+        $cartProductIds = collect($cartData)->pluck('product_id')->unique();
+        $hasFreeShippingProduct = FreeShipping::whereIn('product_id', $cartProductIds)
+            ->where(function ($q) {
+                $q->whereNull('expire_date')
+                    ->orWhereDate('expire_date', '>=', now()->toDateString());
+            })
+            ->exists();
+        $shippingCharge = $hasFreeShippingProduct ? 0 : ($request->shipping_charge ?? 0);
 
         $request->validate([
             'name' => 'required',
@@ -60,7 +70,7 @@ class OrderController extends Controller
             'coupon_code' => $request->coupon_code,
             'discount_amount' => $request->coupon_discount ?? 0,
             'shipping_address' => $request->address,
-            'shipping_cost' => $request->shipping_charge ?? 0,
+            'shipping_cost' => $shippingCharge,
             'subtotal' => $request->subtotal,
             'total' => $request->grand_total,
         ]);
@@ -127,7 +137,7 @@ class OrderController extends Controller
             $grand_total += $totalPrice;
         }
 
-        $grand_total = $grand_total - ($request->coupon_discount ?? 0) + ($request->shipping_charge ?? 0);
+        $grand_total = $grand_total - ($request->coupon_discount ?? 0) + $shippingCharge;
 
         $order->update([
             'total' => $grand_total,

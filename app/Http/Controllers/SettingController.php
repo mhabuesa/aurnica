@@ -4,19 +4,144 @@ namespace App\Http\Controllers;
 
 use App\Models\AppSetting;
 use App\Models\BusinessSettingModel;
+use App\Models\Category;
 use App\Models\DeliveryMethod;
 use App\Models\FraudCheck;
+use App\Models\FreeShipping;
 use App\Models\PaymentMethod;
+use App\Models\Product;
 use App\Models\SmsConfig;
+use App\Models\Subcategory;
 use App\Traits\ImageSaveTrait;
 use DateTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
 {
     use ImageSaveTrait;
+
+    public function free_shipping()
+    {
+        $categories = Category::where('status', 1)->orderBy('priority', 'asc')->get();
+        $products = Product::where('status', 'active')->latest('id')->get();
+        $freeShippingProducts = FreeShipping::with('product')
+            ->latest('id')
+            ->get();
+
+        $assignedProductIds = $freeShippingProducts->pluck('product_id')->map(fn($pid) => (int) $pid);
+        return view('backend.settings.free_shipping', compact('categories', 'products', 'assignedProductIds', 'freeShippingProducts'));
+    }
+
+    public function filterProducts(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+        $subcategoryId = $request->input('subcategory_id');
+
+        $subcategories = collect();
+        if (!empty($categoryId)) {
+            $subcategories = Subcategory::where('category_id', $categoryId)
+                ->orderBy('priority', 'asc')
+                ->get(['id', 'name']);
+        }
+
+        $query = Product::query()->where('status', 'active');
+
+        if (!empty($subcategoryId)) {
+            $query->where('subcategory_id', $subcategoryId);
+        } elseif (!empty($categoryId)) {
+            $query->where('category_id', $categoryId);
+        }
+
+        $products = $query->latest('id')->get();
+
+        $assignedProductIds = FreeShipping::pluck('product_id')
+            ->map(fn($pid) => (int) $pid);
+
+        $html = view('backend.settings.partials.product_checkboxes', compact(
+            'products',
+            'assignedProductIds'
+        ))->render();
+
+        return response()->json([
+            'html' => $html,
+            'count' => $products->count(),
+            'subcategories' => $subcategories,
+        ]);
+    }
+
+    public function product_store(Request $request)
+    {
+        $request->validate([
+            'validity_date' => 'nullable|date|after_or_equal:today',
+            'product_ids' => 'nullable|array',
+            'product_ids.*' => 'integer|exists:products,id',
+        ]);
+
+        $validityDate = $request->input('validity_date') ?: null;
+        $productIds = array_unique($request->input('product_ids', []));
+
+        DB::transaction(function () use ($productIds, $validityDate) {
+            foreach ($productIds as $productId) {
+                FreeShipping::create([
+                    'product_id' => $productId,
+                    'expire_date' => $validityDate,
+                ]);
+            }
+        });
+
+        return redirect()->back()->with('success', 'Free Shipping Products Updated');
+    }
+
+    public function product_update(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required|integer|exists:free_shippings,id',
+            'validity_date' => 'nullable|date|after_or_equal:today',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $freeProduct = FreeShipping::findOrFail($request->id);
+
+        $freeProduct->update([
+            'expire_date' => $request->validity_date ?: null,
+        ]);
+
+        Session::flash('success', 'Validity date updated successfully');
+
+        return response()->json([
+            'success' => true
+        ]);
+    }
+
+    public function product_delete(string $id)
+    {
+        $freeProduct = FreeShipping::findOrFail($id);
+
+        try {
+            $freeProduct->delete();
+        } catch (\Throwable $e) {
+            Log::error($e);
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not delete free shipping product.'
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Free Shipping Product Deleted Successfully'
+        ], 200);
+    }
 
     public function business()
     {
