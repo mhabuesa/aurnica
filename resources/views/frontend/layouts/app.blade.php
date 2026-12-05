@@ -29,6 +29,7 @@
 
     {{-- Manifest Link --}}
     <link rel="manifest" href="{{ url('/manifest.json') }}">
+    <script defer src="{{ asset_v('frontend/assets/custom/install-prompt.js') }}"></script>
 
     <!-- Google Fonts -->
     <link
@@ -139,6 +140,8 @@
 </head>
 
 <body>
+
+    @include('frontend.layouts.partials.install_prompt')
 
     <!-- ========== HEADER ========== -->
     @include('frontend.layouts.partials.header')
@@ -320,6 +323,11 @@
     @if (session('error'))
         <script>
             showToast("{{ session('error') }}", 'error');
+        </script>
+    @endif
+    @if ($errors->any())
+        <script>
+            showToast(@json($errors->first()), 'error');
         </script>
     @endif
 

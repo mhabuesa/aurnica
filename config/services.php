@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'bkash' => [
+        'enabled' => env('BKASH_ENABLED', false),
+        'sandbox' => env('BKASH_SANDBOX', true),
+        'base_url' => env('BKASH_SANDBOX', true)
+            ? 'https://tokenized.sandbox.bka.sh/v1.2.0-beta'
+            : 'https://tokenized.pay.bka.sh/v1.2.0-beta',
+        'app_key' => env('BKASH_APP_KEY'),
+        'app_secret' => env('BKASH_APP_SECRET'),
+        'username' => env('BKASH_USERNAME'),
+        'password' => env('BKASH_PASSWORD'),
+        'callback_url' => env('BKASH_CALLBACK_URL'),
+    ],
+
 ];

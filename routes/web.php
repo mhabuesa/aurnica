@@ -1,10 +1,11 @@
-    <?php
+<?php
 
     use App\Http\Controllers\AdminAuthController;
     use App\Http\Controllers\Auth\AuthenticatedSessionController;
     use App\Http\Controllers\BannerController;
     use App\Http\Controllers\BlogController;
     use App\Http\Controllers\BrandController;
+    use App\Http\Controllers\BkashPaymentController;
     use App\Http\Controllers\CampaignController;
     use App\Http\Controllers\CategoryController;
     use App\Http\Controllers\CharityController;
@@ -450,6 +451,10 @@
         Route::patch('/product/{product}', [ProductController::class, 'update'])->middleware('permission:products.update');
         Route::delete('/product/{product}', [ProductController::class, 'destroy'])->name('product.destroy')->middleware('permission:products.delete');
     });
+
+    Route::post('/bkash/pay', [BkashPaymentController::class, 'pay'])->name('bkash.pay');
+    Route::get('/bkash/callback/{order?}/{token?}', [BkashPaymentController::class, 'callback'])
+        ->whereNumber('order')->where('token', '[a-f0-9]{64}')->name('bkash.callback');
 
     require __DIR__ . '/frontend.php';
     require __DIR__ . '/payment.php';

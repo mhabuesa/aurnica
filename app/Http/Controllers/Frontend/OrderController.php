@@ -14,6 +14,8 @@ use App\Models\Transaction;
 use App\Services\CartService;
 use App\Services\OrderStockService;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Raziul\Sslcommerz\Facades\Sslcommerz;
 
 class OrderController extends Controller
@@ -30,6 +32,7 @@ class OrderController extends Controller
                 ->with('error', 'Your cart is empty. Please add a product before placing an order.');
         }
 
+
         $cartProductIds = collect($cartData)->pluck('product_id')->unique();
         $hasFreeShippingProduct = FreeShipping::whereIn('product_id', $cartProductIds)
             ->where(function ($q) {
@@ -45,6 +48,7 @@ class OrderController extends Controller
             'phone' => 'required',
             'address' => 'required',
         ]);
+
 
         // Get existing customer or create new customer by phone
         $customer = Customer::where('phone', $request->phone)->first();

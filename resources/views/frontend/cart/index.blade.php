@@ -44,7 +44,6 @@
             box-shadow: 0 6px 12px rgba(0, 0, 0, .1) !important;
         }
     </style>
-
     <style>
         /* Common & Desktop Styles */
         .cart-table {
@@ -220,8 +219,6 @@
             }
         }
     </style>
-
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.15.2/css/selectize.bootstrap5.min.css">
 @endpush
 @section('content')
@@ -286,8 +283,9 @@
 
                                                             <!-- Delete Icon -->
                                                             <td class="col-remove">
-                                                                <a href="javascript:;"
-                                                                    class="remove-row remove-btn">&times;</a>
+                                                                <a href="javascript:;" class="remove-row remove-btn ">
+                                                                    <i class="fa-solid fa-trash fa-sm text-danger"></i>
+                                                                </a>
                                                             </td>
 
                                                             <!-- Product Image & Meta -->
@@ -349,7 +347,7 @@
                                                             <!-- Mobile View Footer Container (Only visible on mobile) -->
                                                             <td class="cart-mobile-footer d-md-none">
                                                                 <div class="mobile-price-box">
-                                                                   
+
                                                                     <span class="price taka font-weight-600 text-dark"
                                                                         data-price="{{ $price }}">
                                                                         {{ $price }}</span>
@@ -653,6 +651,7 @@
                 updateCouponUI(null, 0, false);
             });
 
+            $('input[name="payment_method"]').on('change', updateCartSummary);
 
             $('form[action="{{ route('placeOrder') }}"]').on('submit', function(e) {
 
@@ -673,10 +672,12 @@
                 // Final sync before submission
                 updateCartSummary();
 
-                // Clear coupon cookies only when cart has products
-                setCookie('applied_coupon_code', '', -1);
-                setCookie('coupon_discount', '', -1);
-                setCookie('free_delivery_active', '', -1);
+                // Keep bKash coupons available if payment needs another attempt.
+                if ($('input[name="payment_method"]:checked').val() !== 'bkash') {
+                    setCookie('applied_coupon_code', '', -1);
+                    setCookie('coupon_discount', '', -1);
+                    setCookie('free_delivery_active', '', -1);
+                }
             });
         });
     </script>
@@ -718,6 +719,9 @@
 
             let couponDiscount =
                 parseFloat($('#couponDiscountValue').val()) || 0;
+            if ($('input[name="payment_method"]:checked').val() === 'bkash') {
+                couponDiscount = Math.round(couponDiscount);
+            }
 
             let appliedCode =
                 getCookie('applied_coupon_code') || '';

@@ -15,11 +15,25 @@ use App\Http\Controllers\Frontend\ProductController;
 use App\Http\Controllers\Frontend\ReviewController;
 use App\Http\Controllers\Frontend\SunnahShoppingController;
 use Illuminate\Support\Facades\Route;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 Route::get('/manifest.json', function () {
     return response(view('manifest'))
         ->header('Content-Type', 'application/manifest+json');
 });
+
+Route::get('/app-icon/{size}.png', function (int $size) {
+    $favicon = setting()->favicon;
+    abort_unless($favicon && is_file(public_path($favicon)), 404);
+
+    $icon = (new ImageManager(Driver::class))
+        ->read(public_path($favicon))
+        ->contain($size, $size, 'ffffff')
+        ->toPng();
+
+    return response((string) $icon)->header('Content-Type', 'image/png');
+})->whereIn('size', ['192', '512'])->name('app.icon');
 
 Route::controller(HomeController::class)->group(function () {
     Route::get('/', 'index')->name('index');

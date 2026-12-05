@@ -19,22 +19,16 @@
   
   "icons": [
     {
-      "src": "{{ asset(setting()->favicon) }}",
+      "src": "{{ route('app.icon', 192) }}",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "{{ asset(setting()->favicon) }}",
+      "src": "{{ route('app.icon', 512) }}",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "{{ asset(setting()->favicon) }}",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ],
 

@@ -7,6 +7,37 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## bKash checkout
+
+The cart supports bKash alongside the existing COD and SSLCommerz options. Configure
+`BKASH_SANDBOX`, `BKASH_USERNAME`, `BKASH_PASSWORD`,
+`BKASH_APP_KEY`, `BKASH_APP_SECRET`, and
+`BKASH_CALLBACK_URL` in the environment. The callback base must end in
+`/bkash/callback` and must be reachable by the customer's browser. Use a public HTTPS
+URL for production and sandbox testing. Never commit credentials. Run the migrations
+and clear the Laravel configuration cache after changing these settings. Set
+`BKASH_ENABLED=true` in a sandbox environment to test the checkout; enable it in
+production only after successful sandbox testing.
+
+The integration calls the tokenized API directly, without a bKash package. Use a
+shared cache driver that supports atomic locks when running multiple application
+processes or servers. Debugbar is disabled for gateway calls to avoid exposing
+credentials and tokens. Configure web server and proxy logs not to record the
+callback URL, which contains a bearer token.
+
+The payment amount is recalculated from the cart, district and valid coupon on the
+server. bKash orders use whole-taka prices and round percentage discounts to whole
+taka, matching the existing integer order and transaction columns. On an uncertain
+execute result, the order stays reserved and the customer can refresh the callback
+page to check its status. Unverified cancellation/failure callbacks also remain
+pending. Support must verify such payments with bKash before manually resolving
+them; do not retry execution or restore stock while the outcome is uncertain.
+The callback token depends on `APP_KEY`: resolve pending payments before rotating it.
+
+Test the complete checkout, cancellation, failure, and callback flow using bKash
+sandbox credentials and a reachable callback URL before enabling live credentials.
+Set `APP_DEBUG=false` in production.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

@@ -44,7 +44,7 @@
                             <img src="{{ asset(setting()->footer_logo) }}" alt=""
                                 style="height: 60px; width:160;">
                         </a>
-                        <span class="d-block mt-2">আন্তর্জাতিক পবিত্র সুন্নত প্রচার কেন্দ্র। <br> সুন্নত পালনে সহযোগিতা করাই আমাদের লক্ষ্য!</span>
+                       
                     </div>
                     <div class="mb-4">
                         <div class="row no-gutters">
@@ -86,19 +86,18 @@
 
                         {{-- Information --}}
                         <div class="col-6 col-lg mb-4 mb-lg-0">
-                            <h6 class="mb-3 font-weight-bold">প্রয়োজনীয় তথ্য</h6>
+                            <h6 class="mb-3 font-weight-bold">Information</h6>
 
                             <ul class="list-group list-group-flush list-group-borderless mb-0 list-group-transparent">
-                                <li><a class="list-group-item list-group-item-action" href="{{ route('about') }}">আমাদের
-                                        সম্পর্কে</a></li>
+                                <li><a class="list-group-item list-group-item-action" href="{{ route('about') }}">About Us</a></li>
                                 <li><a class="list-group-item list-group-item-action"
-                                        href="{{ route('contact') }}">যোগাযোগ করুন</a></li>
+                                        href="{{ route('contact') }}">Contact Us</a></li>
                                 <li><a class="list-group-item list-group-item-action"
-                                        href="{{ route('company.information') }}">প্রতিষ্ঠান পরিচিতি</a></li>
+                                        href="{{ route('company.information') }}">Company Profile</a></li>
                                 <li><a class="list-group-item list-group-item-action"
-                                        href="{{ route('terms.and.conditions') }}">শর্তাবলি</a></li>
+                                        href="{{ route('terms.and.conditions') }}">Terms & Conditions</a></li>
                                 <li><a class="list-group-item list-group-item-action"
-                                        href="{{ route('privacy') }}">গোপনীয়তা নীতিমালা</a>
+                                        href="{{ route('privacy') }}">Privacy Policy</a>
                                 </li>
                             </ul>
                         </div>
@@ -109,7 +108,7 @@
 
                         {{-- Shop By --}}
                         <div class="col-6 col-lg mb-4 mb-lg-0">
-                            <h6 class="mb-3 font-weight-bold">বিভাগ অনুযায়ী কেনাকাটা</h6>
+                            <h6 class="mb-3 font-weight-bold">Shop by Category</h6>
 
                             <ul class="list-group list-group-flush list-group-borderless mb-0 list-group-transparent">
                                 @foreach ($firstCategories as $category)
@@ -127,46 +126,46 @@
 
                         {{-- Support --}}
                         <div class="col-6 col-lg mb-4 mb-lg-0">
-                            <h6 class="mb-3 font-weight-bold">গ্রাহক সহায়তা</h6>
+                            <h6 class="mb-3 font-weight-bold">Customer Support</h6>
 
                             <ul class="list-group list-group-flush list-group-borderless mb-0 list-group-transparent">
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('support.center') }}">
-                                        গ্রাহক সহায়তা কেন্দ্র
+                                        Customer Support Center
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('how.to.order') }}">
-                                        অর্ডার করার নিয়ম
+                                        How to Order
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('order.tracking') }}">
-                                        অর্ডারের অবস্থা জানুন
+                                        Track Your Order
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action" href="{{ route('payment') }}">
-                                        মূল্য পরিশোধ পদ্ধতি
+                                        Payment Methods
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action" href="{{ route('shipping') }}">
-                                        ডেলিভারি সংক্রান্ত তথ্য
+                                        Delivery Information
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action" href="{{ route('faq') }}">
-                                        সচরাচর জিজ্ঞাসা
+                                        Frequently Asked Questions
                                     </a>
                                 </li>
 
@@ -175,34 +174,34 @@
 
                         {{-- Consumer Policy --}}
                         <div class="col-6 col-lg mb-4 mb-lg-0">
-                            <h6 class="mb-3 font-weight-bold">ক্রেতা সেবা নীতিমালা</h6>
+                            <h6 class="mb-3 font-weight-bold">Consumer Policy</h6>
 
                             <ul class="list-group list-group-flush list-group-borderless mb-0 list-group-transparent">
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('happy.return') }}">
-                                        পণ্য ফেরত নীতিমালা
+                                        Happy Return Policy
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('refund.policy') }}">
-                                        অর্থ ফেরত নীতিমালা
+                                        Refund Policy
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action" href="{{ route('exchange') }}">
-                                        পণ্য পরিবর্তন নীতিমালা
+                                        Exchange Policy
                                     </a>
                                 </li>
 
                                 <li>
                                     <a class="list-group-item list-group-item-action"
                                         href="{{ route('cancellation') }}">
-                                        অর্ডার বাতিল নীতিমালা
+                                        Cancellation Policy
                                     </a>
                                 </li>
 

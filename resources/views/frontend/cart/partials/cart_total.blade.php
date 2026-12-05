@@ -126,6 +126,25 @@
                         </div>
                     </div>
                     <!-- End Card -->
+
+                    @if (config('services.bkash.enabled'))
+                    <div class="border-bottom border-color-1 border-dotted-bottom">
+                        <div class="p-3" id="bkashHeading">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" class="custom-control-input" id="bkash" name="payment_method"
+                                    value="bkash">
+                                <label class="custom-control-label form-label" for="bkash" data-toggle="collapse"
+                                    data-target="#bkashDetails" aria-expanded="false" aria-controls="bkashDetails">
+                                    Pay with <small class="text-success">bKash</small>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="bkashDetails" class="collapse border-top border-color-1 border-dotted-top bg-dark-lighter"
+                            aria-labelledby="bkashHeading" data-parent="#basicsAccordion1">
+                            <div class="p-4">Pay securely on the bKash payment page.</div>
+                        </div>
+                    </div>
+                    @endif
                 </div>
                 <!-- End Basics Accordion -->
             </div>
