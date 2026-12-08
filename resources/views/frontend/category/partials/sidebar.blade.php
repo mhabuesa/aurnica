@@ -173,20 +173,20 @@
                     @endphp
                     <div class="form-group d-flex align-items-center justify-content-between mb-2 pb-1">
                         @if (!empty($catalogMode))
-                            <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0">
+                            <label class="brand-filter-link catalog-sidebar-checkbox text-gray-90 mb-0 text-capitalize">
                                 <input type="checkbox" data-catalog-filter="skin_types"
                                     value="{{ $concern->slug }}"
                                     @checked(in_array($concern->slug, $selectedSkinTypes, true))>
-                                {{ $concern->name }}
+                                {{ str_replace('_', ' ', $concern->name) }}
                                 <span class="text-gray-25 font-size-12 font-weight-normal">
                                     ({{ number_format($concern->products_count) }})
                                 </span>
                             </label>
                         @else
                             <a href="{{ route('shopByConcern', ['data' => $concern->slug]) }}"
-                                class="brand-filter-link text-gray-90 hover-on-primary {{ $concernIsActive ? 'active' : '' }}"
+                                class="brand-filter-link text-gray-90 hover-on-primary text-capitalize {{ $concernIsActive ? 'active' : '' }}"
                                 @if ($concernIsActive) aria-current="page" @endif>
-                                {{ $concern->name }}
+                                {{ str_replace('_', ' ', $concern->name) }}
                                 <span class="text-gray-25 font-size-12 font-weight-normal">
                                     ({{ number_format($concern->products_count) }})
                                 </span>

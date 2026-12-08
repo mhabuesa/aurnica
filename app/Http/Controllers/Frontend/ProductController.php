@@ -570,6 +570,22 @@ class ProductController extends Controller
             ->get(['id', 'name']);
 
         $concerns = Product::skinTypeGroups();
+        $allSkinCount = Product::query()
+            ->where('status', 'active')
+            ->whereRaw("LOWER(REPLACE(TRIM(skin_type), ' ', '_')) = 'all_skin'")
+            ->count();
+        if ($allSkinCount > 0) {
+            foreach (self::KNOWN_SKIN_TYPES as $slug => $name) {
+                if (!$concerns->contains('slug', $slug)) {
+                    $concerns->push((object) [
+                        'slug' => $slug,
+                        'name' => $name,
+                        'products_count' => $allSkinCount,
+                    ]);
+                }
+            }
+            $concerns = $concerns->sortBy('name')->values();
+        }
         $originBeautyCounts = Product::query()
             ->where('status', 'active')
             ->whereIn('origin_beauty', ['j-beauty', 'k-beauty'])
@@ -671,6 +687,8 @@ class ProductController extends Controller
                         [$skinType]
                     );
                 }
+
+                $skinTypeQuery->orWhereRaw("LOWER(REPLACE(TRIM(skin_type), ' ', '_')) = 'all_skin'");
             });
         }
 

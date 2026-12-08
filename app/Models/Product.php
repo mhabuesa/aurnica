@@ -78,13 +78,20 @@ class Product extends Model
     {
         $normalizedSkinType = "LOWER(REPLACE(TRIM(skin_type), ' ', '_'))";
 
+        $allSkinCount = static::query()
+            ->where('status', 'active')
+            ->whereRaw("$normalizedSkinType = 'all_skin'")
+            ->count();
+
         return static::query()
             ->where('status', 'active')
             ->whereNotNull('skin_type')
             ->whereRaw("TRIM(skin_type) <> ''")
+            ->whereRaw("$normalizedSkinType <> 'all_skin'")
             ->selectRaw("$normalizedSkinType as slug, MIN(TRIM(skin_type)) as name, COUNT(*) as products_count")
             ->groupByRaw($normalizedSkinType)
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->each(fn ($group) => $group->products_count += $allSkinCount);
     }
 }

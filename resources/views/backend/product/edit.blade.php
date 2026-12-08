@@ -109,7 +109,7 @@
                                         <label class="form-label" for="brand">Brand</label>
                                         <select class="form-select" id="brand" name="brand" style="width: 100%;"
                                             data-placeholder="Choose brand..">
-                                            <option>Select Brand</option>
+                                            <option value="">Select Brand</option>
                                             @foreach ($brands as $key => $brand)
                                                 <option {{ $product->brand_id == $brand->id ? 'selected' : '' }}
                                                     value="{{ $brand->id }}">{{ $brand->name }}</option>

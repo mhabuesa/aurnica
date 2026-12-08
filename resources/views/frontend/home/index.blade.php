@@ -1392,7 +1392,7 @@
         <!-- Brand Carousel -->
         <div class="mb-3">
             <!-- Carousel Wrapper -->
-            <div class="js-slick-carousel u-slick my-1 brand-carousel" data-slides-show="5" data-slides-scroll="1"
+            <div class="js-slick-carousel u-slick my-2 brand-carousel" data-slides-show="5" data-slides-scroll="1"
                 data-arrows="false" data-dots="false" data-autoplay="true" data-speed="600" data-infinite="true"
                 data-responsive='[{
                     "breakpoint": 992,

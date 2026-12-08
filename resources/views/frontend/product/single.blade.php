@@ -464,7 +464,11 @@
                         data-nav-for="#sliderSyncingThumb">
                         @foreach ($product->galleries as $gallery)
                             <div class="js-slide">
-                                <img class="img-fluid" src="{{ asset($gallery->image) }}" alt="Image Description">
+                                <a href="{{ asset($gallery->image) }}" class="product-zoom-link d-block"
+                                    style="cursor: zoom-in;">
+                                    <img class="img-fluid" src="{{ asset($gallery->image) }}"
+                                        alt="{{ $product->name }}">
+                                </a>
                             </div>
                         @endforeach
                     </div>
@@ -500,9 +504,13 @@
                                 <li><strong class="text-dark fw-5">Category :</strong> <a
                                         href="{{ route('category', $product->category->slug) }}"
                                         class="text-primary">{{ $product->category->name }}</a></li>
-                                <li><strong class="text-dark fw-5">Brand :</strong> <a
-                                        href="{{ route('brand', $product->brand->slug) }}"
-                                        class="text-primary">{{ $product->brand->name }}</a></li>
+                                <li><strong class="text-dark fw-5">Brand :</strong>
+                                    @if ($product->brand)
+                                        <a href="{{ route('brand', $product->brand->slug) }}" class="text-primary">{{ $product->brand->name }}</a>
+                                    @else
+                                        N/A
+                                    @endif
+                                </li>
                                 <li><strong class="text-dark fw-5">SKU :</strong> {{ $product->sku }}</li>
                                 <li><strong class="text-dark fw-5">Sold :</strong>
                                     {{ shortNumber($product->orderDetails->sum('qty')) }}</li>
@@ -773,6 +781,41 @@
         <!-- End Full banner -->
     </div>
 @endsection
+
+@push('footer_script')
+    <link rel="stylesheet" href="{{ asset('frontend/assets/vendor/glightbox/glightbox.min.css') }}">
+    <script src="{{ asset('frontend/assets/vendor/glightbox/glightbox.min.js') }}"></script>
+    <script>
+        // slick clones are skipped so every gallery image appears once
+        document.addEventListener('click', function(e) {
+            var link = e.target.closest('#sliderSyncingNav .product-zoom-link');
+            if (!link) {
+                return;
+            }
+            e.preventDefault();
+
+            var links = document.querySelectorAll('#sliderSyncingNav .slick-slide:not(.slick-cloned) .product-zoom-link');
+            var elements = Array.prototype.map.call(links, function(a) {
+                return {
+                    href: a.href,
+                    type: 'image'
+                };
+            });
+            var slide = link.closest('.slick-slide');
+            var slideIndex = parseInt(slide ? slide.getAttribute('data-slick-index') : 0, 10) || 0;
+            var index = ((slideIndex % elements.length) + elements.length) % elements.length;
+
+            var lightbox = GLightbox({
+                elements: elements,
+                loop: true,
+                touchNavigation: true,
+                zoomable: true,
+                draggable: true
+            });
+            lightbox.openAt(index);
+        });
+    </script>
+@endpush
 
 @push('footer_script')
     <!-- JS Implementing Plugins -->

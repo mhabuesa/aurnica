@@ -40,6 +40,7 @@
                     <label class="form-label" for="skin_type">Skin type <span class="text-danger">*</span></label>
                         <select name="skin_type" id="skin_type" class="form-select" required>
                             <option value="">Select Skin Type</option>
+                            <option value="all_skin" {{ old('skin_type', $product->skin_type ?? '') == 'all_skin' ? 'selected' : '' }}>All Skin</option>
                             <option value="anti_aging" {{ old('skin_type', $product->skin_type ?? '') == 'anti_aging' ? 'selected' : '' }}>Anti Aging</option>
                             <option value="acne_care" {{ old('skin_type', $product->skin_type ?? '') == 'acne_care' ? 'selected' : '' }}>Acne care</option>
                             <option value="oily_skin" {{ old('skin_type', $product->skin_type ?? '') == 'oily_skin' ? 'selected' : '' }}>Oily Skin</option>
