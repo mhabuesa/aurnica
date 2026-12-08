@@ -82,7 +82,9 @@ class AppServiceProvider extends ServiceProvider
             });
 
             $featuredProducts = Cache::remember('featuredProducts', 86400, function () {
-                return FeaturedProduct::where('status', 1)
+                return Product::where('status', 'active')
+                    ->where('is_featured', 'active')
+                    ->latest()
                     ->get();
             });
 

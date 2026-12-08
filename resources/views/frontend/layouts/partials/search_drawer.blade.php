@@ -28,9 +28,8 @@
 
                 <input type="text" name="q" id="searchDrawerInput" class="search-drawer-input"
                     placeholder="Search products..." value="{{ request('q') }}" autocomplete="off" required
-                    aria-autocomplete="list" aria-controls="mobileProductSearchSuggestions"
-                    aria-expanded="false" data-product-search-input
-                    data-suggestions-url="{{ route('search.product.ajax') }}">
+                    aria-autocomplete="list" aria-controls="mobileProductSearchSuggestions" aria-expanded="false"
+                    data-product-search-input data-suggestions-url="{{ route('search.product.ajax') }}">
 
                 <button type="submit" class="search-submit-btn">
                     Search
@@ -38,8 +37,8 @@
                 </button>
             </div>
 
-            <div id="mobileProductSearchSuggestions" class="product-search-suggestions"
-                data-product-search-suggestions role="listbox" aria-label="Product suggestions" hidden></div>
+            <div id="mobileProductSearchSuggestions" class="product-search-suggestions" data-product-search-suggestions
+                role="listbox" aria-label="Product suggestions" hidden></div>
         </div>
 
         <small class="search-input-hint">
@@ -58,20 +57,28 @@
 
             @forelse(($featuredProducts->take(4) ?? collect()) as $product)
                 <div class="col-4 p-1">
-                    <a href="{{ route('product', $product->product->slug) }}"
-                        class="search-featured-product border rounded p-1">
+                    <a href="{{ route('product', $product->slug) }}" class="search-featured-product border rounded p-1">
 
                         <div class="search-product-image">
-                            <img src="{{ asset($product->product->image) }}" alt="{{ $product->product->name }}"
-                                loading="lazy">
+                            <img src="{{ asset($product->image) }}" alt="{{ $product->name }}" loading="lazy">
                         </div>
 
                         <div class="search-product-info">
-                            <h6 class="text-center">{{ Str::limit($product->product->name, 15) }}</h6>
+                            <h6 class="text-center">{{ Str::limit($product->name, 15) }}</h6>
 
-                            <strong class="px-2">
-                                ৳{{ productPrice($product->product->id) }}
-                            </strong>
+                            @php
+                                $currentPrice = productPrice($product->id);
+                                $previousPrice = previousPrice($product->id);
+                                $stock = productStock($product->id);
+                            @endphp
+
+                            <div
+                                class="product-price-custom text-black d-flex align-items-center justify-content-between">
+                                @if ($currentPrice < $previousPrice)
+                                    <del class="text-gray-100 font-size-12">৳ {{ $previousPrice }}</del>
+                                @endif
+                                <span class="text-gray-100 font-size-12 font-weight-bold">৳ {{ $currentPrice }}</span>
+                            </div>
                         </div>
 
                     </a>
@@ -93,8 +100,8 @@
 
 @push('footer_script')
     <script>
-        (function () {
-            document.querySelectorAll('[data-product-search-input]').forEach(function (input) {
+        (function() {
+            document.querySelectorAll('[data-product-search-input]').forEach(function(input) {
                 const field = input.closest('.product-search-field');
                 const suggestions = field.querySelector('[data-product-search-suggestions]');
                 let debounceTimer;
@@ -125,7 +132,7 @@
                         return;
                     }
 
-                    products.forEach(function (product) {
+                    products.forEach(function(product) {
                         const link = document.createElement('a');
                         link.className = 'product-search-suggestion';
                         link.href = product.url;
@@ -149,7 +156,7 @@
                     input.setAttribute('aria-expanded', 'true');
                 }
 
-                input.addEventListener('input', function () {
+                input.addEventListener('input', function() {
                     window.clearTimeout(debounceTimer);
                     requestVersion += 1;
 
@@ -164,11 +171,12 @@
                     }
 
                     const currentVersion = requestVersion;
-                    debounceTimer = window.setTimeout(async function () {
+                    debounceTimer = window.setTimeout(async function() {
                         requestController = new AbortController();
                         showMessage('Searching...');
 
-                        const url = new URL(input.dataset.suggestionsUrl, window.location.origin);
+                        const url = new URL(input.dataset.suggestionsUrl, window.location
+                            .origin);
                         url.searchParams.set('q', query);
 
                         try {
@@ -181,35 +189,40 @@
                             });
 
                             if (!response.ok) {
-                                throw new Error('Suggestion request failed with status ' + response.status);
+                                throw new Error('Suggestion request failed with status ' +
+                                    response.status);
                             }
 
                             const result = await response.json();
                             if (!Array.isArray(result.products)) {
-                                throw new Error('The suggestion response has an invalid format.');
+                                throw new Error(
+                                    'The suggestion response has an invalid format.');
                             }
 
                             if (currentVersion === requestVersion) {
                                 renderProducts(result.products);
                             }
                         } catch (error) {
-                            if (error.name !== 'AbortError' && currentVersion === requestVersion) {
+                            if (error.name !== 'AbortError' && currentVersion ===
+                                requestVersion) {
                                 console.error('Unable to load product suggestions.', error);
-                                showMessage('Suggestions are unavailable. Press Search to view results.');
+                                showMessage(
+                                    'Suggestions are unavailable. Press Search to view results.'
+                                    );
                             }
                         }
                     }, 250);
                 });
 
-                input.addEventListener('keydown', function (event) {
+                input.addEventListener('keydown', function(event) {
                     if (event.key === 'Escape' && !suggestions.hidden) {
                         hideSuggestions();
                     }
                 });
             });
 
-            document.addEventListener('click', function (event) {
-                document.querySelectorAll('[data-product-search-input]').forEach(function (input) {
+            document.addEventListener('click', function(event) {
+                document.querySelectorAll('[data-product-search-input]').forEach(function(input) {
                     const field = input.closest('.product-search-field');
                     if (!field.contains(event.target)) {
                         const suggestions = field.querySelector('[data-product-search-suggestions]');

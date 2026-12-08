@@ -466,8 +466,7 @@
                             <div class="js-slide">
                                 <a href="{{ asset($gallery->image) }}" class="product-zoom-link d-block"
                                     style="cursor: zoom-in;">
-                                    <img class="img-fluid" src="{{ asset($gallery->image) }}"
-                                        alt="{{ $product->name }}">
+                                    <img class="img-fluid" src="{{ asset($gallery->image) }}" alt="{{ $product->name }}">
                                 </a>
                             </div>
                         @endforeach
@@ -506,7 +505,8 @@
                                         class="text-primary">{{ $product->category->name }}</a></li>
                                 <li><strong class="text-dark fw-5">Brand :</strong>
                                     @if ($product->brand)
-                                        <a href="{{ route('brand', $product->brand->slug) }}" class="text-primary">{{ $product->brand->name }}</a>
+                                        <a href="{{ route('brand', $product->brand->slug) }}"
+                                            class="text-primary">{{ $product->brand->name }}</a>
                                     @else
                                         N/A
                                     @endif
@@ -570,7 +570,9 @@
                                             @if (filled($product->skin_type))
                                                 <tr>
                                                     <th scope="row">Skin type</th>
-                                                    <td>{{ $product->skin_type }}</td>
+                                                    <td class="text-capitalize">
+                                                        {{ str_replace('_', ' ', $product->skin_type) }}
+                                                    </td>
                                                 </tr>
                                             @endif
                                             @if (!empty($product->key_ingredients))
@@ -626,7 +628,8 @@
                             <a class="nav-link {{ $loop->first ? 'active' : '' }}"
                                 id="product-info-tab-{{ $product->id }}-{{ $tab['key'] }}"
                                 href="#product-info-panel-{{ $product->id }}-{{ $tab['key'] }}" data-toggle="tab"
-                                role="tab" aria-controls="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
+                                role="tab"
+                                aria-controls="product-info-panel-{{ $product->id }}-{{ $tab['key'] }}"
                                 aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                 {{ $tab['label'] }}
                             </a>
@@ -794,7 +797,8 @@
             }
             e.preventDefault();
 
-            var links = document.querySelectorAll('#sliderSyncingNav .slick-slide:not(.slick-cloned) .product-zoom-link');
+            var links = document.querySelectorAll(
+                '#sliderSyncingNav .slick-slide:not(.slick-cloned) .product-zoom-link');
             var elements = Array.prototype.map.call(links, function(a) {
                 return {
                     href: a.href,
@@ -1270,7 +1274,7 @@
                         document.querySelectorAll('.product-variation-option').forEach(function(
                             option) {
                             option.classList.toggle('is-selected', option.contains(
-                            control));
+                                control));
                         });
                     }
 
