@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\BackupEntityImageToDrive;
 use App\Models\Category;
 use App\Traits\ImageSaveTrait;
 use Illuminate\Http\Request;
@@ -34,13 +35,20 @@ class CategoryController extends Controller
 
         $logo = $this->saveImage('category', $request->file('logo'));
 
-        Category::create([
+        $category = Category::create([
             'name' => $request->category_name,
             'logo' => $logo,
             'slug' => Str::slug($request->category_name),
             'priority' => $priority,
         ]);
 
+        BackupEntityImageToDrive::dispatch(
+            Category::class,
+            $category->id,
+            'Categories',
+            'logo',
+            true
+        );
 
         return redirect()->route('admin.category.index')->with('success', 'Category added successfully.');
     }
@@ -97,7 +105,13 @@ class CategoryController extends Controller
         // Update the category
         $category = Category::findOrFail($request->id);
 
-        if ($request->hasFile('logo')) {
+        $cleanOldName = preg_replace('/[\/\\\\:*?"<>|]+/', '-', trim((string) $category->name));
+        $cleanOldName = preg_replace('/\s+/', ' ', $cleanOldName ?? '') ?: 'Item';
+        $previousFolderTitle = "{$category->id} - {$cleanOldName}";
+
+        $imageChanged = $request->hasFile('logo');
+
+        if ($imageChanged) {
             if (! empty($category->logo)) {
                 $this->deleteImage(public_path($category->logo));
             }
@@ -110,6 +124,15 @@ class CategoryController extends Controller
             'priority' => $request->priority,
             'logo' => isset($logo) ? $logo : $category->logo
         ]);
+
+        BackupEntityImageToDrive::dispatch(
+            Category::class,
+            $category->id,
+            'Categories',
+            'logo',
+            $imageChanged,
+            $previousFolderTitle
+        );
 
         Session::flash('success', 'Category updated successfully');
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\BackupEntityImageToDrive;
 use App\Models\Brand;
 use App\Traits\ImageSaveTrait;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 
 class BrandController extends Controller
 {
-     use ImageSaveTrait;
+    use ImageSaveTrait;
 
     public function index()
     {
@@ -34,12 +35,20 @@ class BrandController extends Controller
 
         $logo = $this->saveImage('brand', $request->file('logo'));
 
-        Brand::create([
+        $brand = Brand::create([
             'name' => $request->brand_name,
             'logo' => $logo,
             'slug' => Str::slug($request->brand_name),
             'priority' => $priority,
         ]);
+
+        BackupEntityImageToDrive::dispatch(
+            Brand::class,
+            $brand->id,
+            'Brands',
+            'logo',
+            true
+        );
 
 
         return redirect()->route('admin.brand.index')->with('success', 'Brand added successfully.');
@@ -96,7 +105,11 @@ class BrandController extends Controller
         // Update the Brand
         $brand = Brand::findOrFail($request->id);
 
-         if ($request->hasFile('logo')) {
+        $oldName = $brand->name;
+        $oldFolderTitle = "{$brand->id} - " . preg_replace('/[\/\\\\:*?"<>|]+/', '-', trim($oldName));
+        $imageChanged = $request->hasFile('logo');
+
+        if ($imageChanged) {
             if (! empty($brand->logo)) {
                 $this->deleteImage(public_path($brand->logo));
             }
@@ -107,8 +120,17 @@ class BrandController extends Controller
             'name' => $request->name,
             'slug' => $request->slug,
             'priority' => $request->priority,
-            'logo' => isset($logo) ? $logo : $brand->logo
+            'logo' => isset($logo) ? $logo : $brand->logo,
         ]);
+
+        BackupEntityImageToDrive::dispatch(
+            Brand::class,
+            $brand->id,
+            'Brands',
+            'logo',
+            $imageChanged,
+            $oldFolderTitle
+        );
 
         Session::flash('success', 'Brand updated successfully');
 

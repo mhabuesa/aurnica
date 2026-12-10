@@ -145,7 +145,6 @@ class ProductController extends Controller
             'image' => 'required',
         ]);
 
-
         // Sku Generation
         $sku = $request->sku ?? random_int(100000, 999999);
 
@@ -179,17 +178,14 @@ class ProductController extends Controller
             'slug' => $slug,
         ], $this->validatedProductDetails($request)));
 
-        //product Variation
+        // Product Variation
         if ($request->attribute) {
-
             foreach ($request->attribute as $key => $attribute) {
-
                 if (!$attribute) continue;
 
                 $variationSku = $request->sku_variation[$key] ?? null;
 
                 if (!$variationSku) {
-
                     $variationSku = random_int(100000, 999999);
 
                     while (
@@ -211,9 +207,7 @@ class ProductController extends Controller
             }
         }
 
-
         if ($request->filled('meta_title')) {
-
             ProductMeta::create([
                 'product_id'        => $product->id,
                 'meta_title'        => $request->meta_title,
@@ -221,16 +215,14 @@ class ProductController extends Controller
             ]);
         }
 
-
-        // dd( $request->all());
         /* ---------------- Image ---------------- */
-        // main image
+        // Main image (Preview)
         $mainImagePath = null;
         if ($request->hasFile('image')) {
             $mainImagePath = $request->file('image')->store('uploads/product', 'public');
         }
 
-        // gallery
+        // Gallery images
         $galleryPaths = [];
         if ($request->hasFile('gallery')) {
             foreach ($request->gallery as $image) {
@@ -238,14 +230,19 @@ class ProductController extends Controller
             }
         }
 
-        // Meta image
+        // Meta image (Local only - excluded from Google Drive backup)
         $metaImagePath = null;
         if ($request->hasFile('meta_image')) {
             $metaImagePath = $request->file('meta_image')->store('uploads/product/meta', 'public');
         }
 
-        // dispatch job for heavy processing
-        ProcessProductImages::dispatch($product->id, $mainImagePath, $galleryPaths, $metaImagePath);
+        // Dispatch job for image processing + Google Drive backup
+        ProcessProductImages::dispatch(
+            $product->id,
+            $mainImagePath,
+            $galleryPaths,
+            $metaImagePath
+        );
 
         return redirect()->route('admin.product.index')->with('success', 'Product created successfully.');
     }
@@ -317,10 +314,14 @@ class ProductController extends Controller
             'category' => 'required',
         ]);
 
-
         $data = Product::findOrFail($id);
 
-        // Sku Generation
+        // আপডেটের আগে পুরনো প্রোডাক্ট নাম দিয়ে ফোল্ডার টাইটেল সংরক্ষণ
+        $cleanOldName = preg_replace('/[\/\\\\:*?"<>|]+/', '-', trim((string) $data->name));
+        $cleanOldName = preg_replace('/\s+/', ' ', $cleanOldName ?? '') ?: 'Product';
+        $previousFolderTitle = "{$data->id} - {$cleanOldName}";
+
+        // SKU Generation
         $sku = null;
         if ($data->sku == $request->sku) {
             $sku = $data->sku;
@@ -347,19 +348,17 @@ class ProductController extends Controller
             'video_url' => $request->video,
         ], $this->validatedProductDetails($request)));
 
-
-        //product Variation
+        // Product Variation
         if ($request->attribute) {
-            //delete old Variations 
+            // Delete old variations
             ProductVariation::where('product_id', $data->id)->delete();
-            foreach ($request->attribute as $key => $attribute) {
 
+            foreach ($request->attribute as $key => $attribute) {
                 if (!$attribute) continue;
 
                 $variationSku = $request->sku_variation[$key] ?? null;
 
                 if (!$variationSku) {
-
                     $variationSku = random_int(100000000, 999999999);
 
                     while (
@@ -382,23 +381,23 @@ class ProductController extends Controller
         }
 
         if ($request->filled('meta_title')) {
-
             ProductMeta::where('product_id', $data->id)->update([
                 'meta_title'        => $request->meta_title,
                 'meta_description'  => $request->meta_description,
             ]);
         }
 
-
         /* ---------------- Image ---------------- */
-        // main image
+        // Main image (Preview)
         $mainImagePath = null;
         if ($request->hasFile('image')) {
-            $this->deleteImage(public_path($data->image));
+            if (!empty($data->image)) {
+                $this->deleteImage(public_path($data->image));
+            }
             $mainImagePath = $request->file('image')->store('uploads/product', 'public');
         }
 
-        // gallery
+        // Gallery images
         $galleryPaths = [];
         if ($request->hasFile('gallery')) {
             foreach ($request->gallery as $image) {
@@ -406,15 +405,23 @@ class ProductController extends Controller
             }
         }
 
-        // Meta image
+        // Meta image (Local only - excluded from Google Drive backup)
         $metaImagePath = null;
         if ($request->hasFile('meta_image')) {
-            $this->deleteImage(public_path($data->meta->meta_image));
+            if (!empty($data->meta?->meta_image)) {
+                $this->deleteImage(public_path($data->meta->meta_image));
+            }
             $metaImagePath = $request->file('meta_image')->store('uploads/product/meta', 'public');
         }
 
-        // dispatch job for heavy processing
-        ProcessProductImages::dispatch($data->id, $mainImagePath, $galleryPaths, $metaImagePath);
+        // Dispatch job for image processing + Google Drive folder/image sync
+        ProcessProductImages::dispatch(
+            $data->id,
+            $mainImagePath,
+            $galleryPaths,
+            $metaImagePath,
+            $previousFolderTitle
+        );
 
         return redirect()->route('admin.product.index')->with('success', 'Product Updated successfully.');
     }
@@ -436,7 +443,7 @@ class ProductController extends Controller
             $lines = preg_split('/\r\n|\r|\n/', $details[$field] ?? '');
             $details[$field] = array_values(array_filter(
                 array_map('trim', $lines),
-                static fn (string $line): bool => $line !== ''
+                static fn(string $line): bool => $line !== ''
             ));
         }
 

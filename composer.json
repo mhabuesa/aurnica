@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "devfaysal/laravel-bangladesh-geocode": "^2.8",
+        "google/apiclient": "^2.20",
         "intervention/image": "^3.11",
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
