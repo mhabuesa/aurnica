@@ -65,7 +65,7 @@ class HomeController extends Controller
             return Product::where('status', 'active')
                 ->select('id', 'name', 'image', 'price', 'slug', 'category_id')
                 ->withReviewCount()
-                ->take(21)
+                ->take(15)
                 ->latest()
                 ->get();
         });
