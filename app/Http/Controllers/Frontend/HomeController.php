@@ -31,7 +31,7 @@ class HomeController extends Controller
         $customerReviews = Review::where('status', 1)
             ->with('customer:id,name')
             ->latest('created_at')
-            ->limit(20)
+            ->limit(15)
             ->get();
 
         // Group by type
