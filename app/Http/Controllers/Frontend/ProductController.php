@@ -55,7 +55,7 @@ class ProductController extends Controller
         $this->recentlyViewed($product->id);
 
         $relatedProduct = Product::where('category_id', $product->category_id)
-            ->where('id', '!=', $product->id)
+            ->where('id', '!=', $product->id)->take(20)
             ->get();
 
         $cartCount = CartService::count();
