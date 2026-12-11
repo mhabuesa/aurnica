@@ -42,14 +42,13 @@ class BackupEntityImageToDrive implements ShouldQueue
         $cleanName = $drive->sanitizeName((string) $model->name, 'Item');
         $targetFolderTitle = "{$model->id} - {$cleanName}";
 
-        if (empty($model->google_drive_folder_id)) {
-            $folderId = $drive->createFolder($targetFolderTitle, $sectionFolderId);
-            $model->forceFill(['google_drive_folder_id' => $folderId])->saveQuietly();
-        } elseif ($this->previousFolderTitle && $this->previousFolderTitle !== $targetFolderTitle) {
-            $drive->renameItem($model->google_drive_folder_id, $targetFolderTitle);
+        $previousFolderId = $model->google_drive_folder_id;
+        $folderId = $drive->ensureBackupFolder($targetFolderTitle, $sectionFolderId, $previousFolderId);
+
+        if ($folderId === $previousFolderId && $this->previousFolderTitle && $this->previousFolderTitle !== $targetFolderTitle) {
+            $drive->renameItem($folderId, $targetFolderTitle);
         }
 
-        $folderId = $model->google_drive_folder_id;
         $relativePath = $model->{$this->imageColumn};
 
         if (empty($relativePath)) {
@@ -68,7 +67,7 @@ class BackupEntityImageToDrive implements ShouldQueue
         $driveFileName = "image.{$extension}";
         $existingFileId = $model->google_drive_file_id ?? null;
 
-        if ($this->imageChanged && $existingFileId) {
+        if ($this->imageChanged && $existingFileId && $folderId === $previousFolderId) {
             $drive->deleteFile($existingFileId);
             $existingFileId = null;
         }
@@ -80,9 +79,11 @@ class BackupEntityImageToDrive implements ShouldQueue
             $existingFileId
         );
 
+        $attributes = ['google_drive_folder_id' => $folderId];
         if ($model->getConnection()->getSchemaBuilder()->hasColumn($model->getTable(), 'google_drive_file_id')) {
-            $model->forceFill(['google_drive_file_id' => $newFileId])->saveQuietly();
+            $attributes['google_drive_file_id'] = $newFileId;
         }
+        $model->forceFill($attributes)->saveQuietly();
     }
 
     private function resolveLocalPath(string $relativePath): ?string

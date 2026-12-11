@@ -39,23 +39,21 @@ class BackupProductImagesToDrive implements ShouldQueue
         $cleanName = $drive->sanitizeName((string) $product->name, 'Product');
         $targetFolderTitle = "{$product->id} - {$cleanName}";
 
-        if (empty($product->google_drive_folder_id)) {
-            $productFolderId = $drive->createFolder($targetFolderTitle, $productsRootId);
-            $product->forceFill(['google_drive_folder_id' => $productFolderId])->saveQuietly();
-        } elseif ($this->previousFolderTitle && $this->previousFolderTitle !== $targetFolderTitle) {
-            $drive->renameItem($product->google_drive_folder_id, $targetFolderTitle);
-            $productFolderId = $product->google_drive_folder_id;
-        } else {
-            $productFolderId = $product->google_drive_folder_id;
+        $previousFolderId = $product->google_drive_folder_id;
+        $productFolderId = $drive->ensureBackupFolder($targetFolderTitle, $productsRootId, $previousFolderId);
+        $folderChanged = $productFolderId !== $previousFolderId;
+
+        if (! $folderChanged && $this->previousFolderTitle && $this->previousFolderTitle !== $targetFolderTitle) {
+            $drive->renameItem($productFolderId, $targetFolderTitle);
         }
 
         // 1. Preview Image Sync
-        if ($this->syncPreview && ! empty($product->image)) {
+        if (($this->syncPreview || $folderChanged) && ! empty($product->image)) {
             $localPreviewPath = $this->resolveLocalPath($product->image);
             if ($localPreviewPath && is_file($localPreviewPath)) {
                 $previewFolderId = $drive->ensureChildFolder('Preview', $productFolderId);
 
-                if (! empty($product->google_drive_preview_file_id)) {
+                if (! $folderChanged && ! empty($product->google_drive_preview_file_id)) {
                     $drive->deleteFile($product->google_drive_preview_file_id);
                 }
 
@@ -64,7 +62,7 @@ class BackupProductImagesToDrive implements ShouldQueue
                     $localPreviewPath,
                     "main.{$ext}",
                     $previewFolderId,
-                    null
+                    $folderChanged ? $product->google_drive_preview_file_id : null
                 );
 
                 $product->forceFill(['google_drive_preview_file_id' => $previewFileId])->saveQuietly();
@@ -76,7 +74,7 @@ class BackupProductImagesToDrive implements ShouldQueue
         }
 
         // 2. Gallery Images Sync
-        if ($this->syncGallery && $product->relationLoaded('galleries')) {
+        if (($this->syncGallery || $folderChanged) && $product->relationLoaded('galleries')) {
             $galleryFolderId = null;
 
             foreach ($product->galleries as $index => $galleryItem) {
@@ -109,6 +107,11 @@ class BackupProductImagesToDrive implements ShouldQueue
                     $galleryItem->forceFill(['google_drive_file_id' => $driveFileId])->saveQuietly();
                 }
             }
+
+        }
+
+        if ($folderChanged) {
+            $product->forceFill(['google_drive_folder_id' => $productFolderId])->saveQuietly();
         }
     }
 

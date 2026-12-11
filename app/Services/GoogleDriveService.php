@@ -5,6 +5,8 @@ namespace App\Services;
 use Google\Client;
 use Google\Service\Drive;
 use Google\Service\Drive\DriveFile;
+use Google\Service\Exception as GoogleServiceException;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class GoogleDriveService
@@ -70,6 +72,33 @@ class GoogleDriveService
         ]);
     }
 
+    public function ensureBackupFolder(string $name, string $parentId, ?string $existingId): string
+    {
+        if ($existingId) {
+            try {
+                $folder = $this->drive->files->get($existingId, [
+                    'fields' => 'id,trashed',
+                    'supportsAllDrives' => true,
+                ]);
+
+                if (! $folder->getTrashed()) {
+                    return $existingId;
+                }
+            } catch (GoogleServiceException $e) {
+                if ((int) $e->getCode() !== 404) {
+                    throw $e;
+                }
+            }
+
+            Log::warning('Drive backup folder is missing, inaccessible, or trashed; recreating it.', [
+                'folder_id' => $existingId,
+                'parent_id' => $parentId,
+            ]);
+        }
+
+        return $this->ensureChildFolder($name, $parentId);
+    }
+
     public function uploadOrUpdateFile(
         string $localFilePath,
         string $fileName,
@@ -84,19 +113,34 @@ class GoogleDriveService
         $content = file_get_contents($localFilePath);
 
         if ($existingFileId) {
-            $metadata = new DriveFile([
-                'name' => $fileName,
-            ]);
+            try {
+                $existingFile = $this->drive->files->get($existingFileId, [
+                    'fields' => 'id,parents,trashed',
+                    'supportsAllDrives' => true,
+                ]);
 
-            $updated = $this->drive->files->update($existingFileId, $metadata, [
-                'data' => $content,
-                'mimeType' => $mimeType,
-                'uploadType' => 'multipart',
-                'fields' => 'id',
-                'supportsAllDrives' => true,
-            ]);
+                if (! $existingFile->getTrashed() && in_array($parentFolderId, $existingFile->getParents() ?? [], true)) {
+                    $metadata = new DriveFile(['name' => $fileName]);
+                    $updated = $this->drive->files->update($existingFileId, $metadata, [
+                        'data' => $content,
+                        'mimeType' => $mimeType,
+                        'uploadType' => 'multipart',
+                        'fields' => 'id',
+                        'supportsAllDrives' => true,
+                    ]);
 
-            return $updated->id;
+                    return $updated->id;
+                }
+            } catch (GoogleServiceException $e) {
+                if ((int) $e->getCode() !== 404) {
+                    throw $e;
+                }
+            }
+
+            Log::warning('Drive backup file is missing, inaccessible, trashed, or in a different folder; uploading a replacement.', [
+                'file_id' => $existingFileId,
+                'parent_id' => $parentFolderId,
+            ]);
         }
 
         $metadata = new DriveFile([

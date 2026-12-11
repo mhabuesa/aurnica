@@ -38,6 +38,22 @@ Test the complete checkout, cancellation, failure, and callback flow using bKash
 sandbox credentials and a reachable callback URL before enabling live credentials.
 Set `APP_DEBUG=false` in production.
 
+## Google Drive image backups
+
+Set `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`,
+`GOOGLE_DRIVE_REFRESH_TOKEN`, and `GOOGLE_DRIVE_ROOT_FOLDER_ID` in the
+environment, and run a persistent queue worker. Restart the worker after deploying
+changes or updating configuration. The authenticated Google account must have
+access to the root folder. Keep credentials private.
+
+When a backup job encounters a deleted, trashed, or inaccessible saved folder, it
+creates or reuses a replacement under the configured root and logs a warning.
+Google Drive may also report an access problem as a 404, so check folder access
+if replacements appear unexpectedly. Missing or moved backup files are recreated.
+Only products and entities whose backup jobs run are resynced; this does not
+automatically enqueue all existing images. Inspect failed jobs before selectively
+retrying them, and check the application logs for other errors.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
