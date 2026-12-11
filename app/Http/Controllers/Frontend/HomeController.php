@@ -106,7 +106,7 @@ class HomeController extends Controller
         }
 
         $recentProducts = Product::whereIn('id', $recentlyViewed)
-            ->withReviewCount()
+            ->withReviewCount()->take(15)
             ->get()
             ->sortBy(function ($product) use ($recentlyViewed) {
                 return array_search($product->id, $recentlyViewed);
