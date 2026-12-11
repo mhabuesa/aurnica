@@ -418,6 +418,11 @@
                 font-size: 12px;
             }
         }
+
+
+        #quickTab-default {
+            padding: 0px 35px !important;
+        }
     </style>
 @endpush
 @section('content')
